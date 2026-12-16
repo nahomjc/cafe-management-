@@ -13,12 +13,15 @@ export function CustomerHeader({
   title,
   backHref = "/",
   onBack,
+  hideBack,
   right,
   className,
 }: {
   title: string;
   backHref?: string;
   onBack?: () => void;
+  /** Hide back control (e.g. app root tab). */
+  hideBack?: boolean;
   right?: React.ReactNode;
   className?: string;
 }) {
@@ -36,7 +39,9 @@ export function CustomerHeader({
         className,
       )}
     >
-      {onBack ? (
+      {hideBack ? (
+        <span className="w-9 shrink-0" aria-hidden />
+      ) : onBack ? (
         <button type="button" onClick={onBack} className={backClass} aria-label="Go back">
           <ChevronLeft className="h-5 w-5" />
         </button>

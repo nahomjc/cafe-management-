@@ -6,6 +6,7 @@ import { formatETB } from "@/lib/money";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { AccountGateDialog } from "@/features/customer/account-gate-dialog";
 import { useCustomerSession } from "@/features/customer/use-customer-session";
 import { CustomerHeader } from "@/components/customer/customer-header";

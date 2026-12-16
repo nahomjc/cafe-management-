@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Camera, ImageIcon } from "lucide-react";
+import { Bike, Camera, ImageIcon } from "lucide-react";
 import { formatETB } from "@/lib/money";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { CustomerHeader } from "@/components/customer/customer-header";
 import { useRiderLocationPing } from "@/features/rider/use-rider-location";
 import { OrderDeliveryMapPanel } from "@/components/orders/order-delivery-map-panel";
+import { RiderEmptyState } from "@/features/rider/rider-empty-state";
 
 type Active = {
   deliveryId: string;
@@ -43,6 +44,7 @@ async function uploadProof(
 
 export default function RiderActivePage() {
   const [items, setItems] = useState<Active[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const handoffRefs = useRef<Record<string, HTMLInputElement | null>>({});
   const paymentRefs = useRef<Record<string, HTMLInputElement | null>>({});
 
@@ -56,7 +58,8 @@ export default function RiderActivePage() {
       .then((r) => r.json())
       .then((j) => {
         if (j.data?.active) setItems(j.data.active as Active[]);
-      });
+      })
+      .finally(() => setLoaded(true));
   }, []);
 
   useEffect(() => {
@@ -124,19 +127,36 @@ export default function RiderActivePage() {
     }
   }
 
-  if (items.length === 0) {
+  if (loaded && items.length === 0) {
     return (
-      <div className="flex flex-col pb-24">
+      <div className="flex min-w-0 flex-col pb-24">
         <CustomerHeader title="Active" backHref="/rider" />
-        <p className="px-4 py-6 text-text-muted">
-          No active delivery. Check Offers.
-        </p>
+        <div className="px-4 pt-2">
+          <RiderEmptyState
+            icon={Bike}
+            title="No active delivery"
+            description="Accept an offer on the Offers tab, then pick up from the café and complete delivery here with photos and payment proof."
+          >
+            <Button type="button" variant="outline" className="w-full" asChild>
+              <a href="/rider">View offers</a>
+            </Button>
+          </RiderEmptyState>
+        </div>
+      </div>
+    );
+  }
+
+  if (!loaded) {
+    return (
+      <div className="flex min-w-0 flex-col pb-24">
+        <CustomerHeader title="Active" backHref="/rider" />
+        <p className="px-4 py-6 text-center text-sm text-text-muted">Loading…</p>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-4 pb-24">
+    <div className="flex min-w-0 flex-col gap-4 pb-24">
       <CustomerHeader title="Active" backHref="/rider" />
       <p className="px-4 text-xs text-text-muted">
         At delivery: photo of the order + payment proof (transfer). Earnings go to

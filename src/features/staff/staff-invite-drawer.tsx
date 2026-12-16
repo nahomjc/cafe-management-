@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { UserPlus } from "lucide-react";
 import { toast } from "sonner";
@@ -11,26 +11,16 @@ import { buttonVariants } from "@/components/ui/button";
 import { FormSelect } from "@/components/ui/form-select";
 import { ImageDropzone } from "@/components/ui/image-dropzone";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Sheet } from "@/components/ui/sheet";
 import {
   createStaffMember,
   type StaffInviteResult,
 } from "@/features/staff/actions";
 import { StaffInviteResultDialog } from "@/features/staff/staff-invite-result-dialog";
-import { cn } from "@/lib/utils";
+import { mapStaffInviteError, type StaffFormError } from "@/features/staff/staff-form-errors";
 
 const INVITE_FORM_ID = "staff-invite-form";
-
-function mapCreateError(msg: string) {
-  if (msg === "INVALID_USERNAME") {
-    return "Username: 3–32 chars, lowercase letters, numbers, underscore";
-  }
-  if (msg === "USERNAME_TAKEN") return "Username already in use";
-  if (msg === "WEAK_PASSWORD") return "Password must be at least 8 characters";
-  if (msg === "INVALID_ROLE") return "Choose a valid role";
-  if (msg === "INVALID_PHONE") return "Enter a valid phone number (9–15 digits)";
-  return "Could not send invite";
-}
 
 export function StaffInviteDrawer({
   triggerLabel,
@@ -54,12 +44,45 @@ export function StaffInviteDrawer({
   const [autoPassword, setAutoPassword] = useState(true);
   const [inviteResult, setInviteResult] = useState<StaffInviteResult | null>(null);
   const [showInvite, setShowInvite] = useState(false);
+  const [formError, setFormError] = useState<StaffFormError | null>(null);
+  const [submitting, setSubmitting] = useState(false);
   const router = useRouter();
 
   function close() {
     setOpen(false);
     setFormKey((k) => k + 1);
     setAutoPassword(true);
+    setFormError(null);
+    setSubmitting(false);
+  }
+
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setFormError(null);
+    const form = e.currentTarget;
+    const formData = new FormData(form);
+    if (fixedRole) {
+      formData.set("role", fixedRole);
+    }
+    if (autoPassword) {
+      formData.set("autoPassword", "on");
+    }
+    setSubmitting(true);
+    try {
+      const result = await createStaffMember(formData);
+      setInviteResult(result);
+      setShowInvite(true);
+      close();
+      router.refresh();
+      toast.success(successToast);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "FAILED";
+      const mapped = mapStaffInviteError(msg);
+      setFormError(mapped);
+      toast.error(mapped.message);
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -80,7 +103,14 @@ export function StaffInviteDrawer({
         title={title}
         description={description}
         footer={
-          <Button type="submit" form={INVITE_FORM_ID} size="sm" variant="primary">
+          <Button
+            type="submit"
+            form={INVITE_FORM_ID}
+            size="sm"
+            variant="primary"
+            loading={submitting}
+            loadingSkeletonClassName="w-14"
+          >
             Save
           </Button>
         }
@@ -89,33 +119,30 @@ export function StaffInviteDrawer({
           id={INVITE_FORM_ID}
           key={formKey}
           encType="multipart/form-data"
-          action={async (formData) => {
-            try {
-              if (fixedRole) {
-                formData.set("role", fixedRole);
-              }
-              if (autoPassword) {
-                formData.set("autoPassword", "on");
-              }
-              const result = await createStaffMember(formData);
-              setInviteResult(result);
-              setShowInvite(true);
-              close();
-              router.refresh();
-              toast.success(successToast);
-            } catch (e) {
-              const msg = e instanceof Error ? e.message : "FAILED";
-              toast.error(mapCreateError(msg));
-            }
-          }}
+          onSubmit={(e) => void handleSubmit(e)}
           className="flex flex-col gap-4"
         >
+          {formError ? (
+            <p
+              role="alert"
+              className="rounded-[var(--radius-md)] border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger"
+            >
+              {formError.message}
+            </p>
+          ) : null}
           <ImageDropzone name="avatar" hint="Rider photo (optional)" />
           <div>
             <label className="mb-1 block text-xs font-medium text-text-subtle">
               Full name
             </label>
-            <Input name="name" placeholder="e.g. Samuel T." required className="h-10" />
+            <Input
+              name="name"
+              placeholder="e.g. Samuel T."
+              required
+              className="h-10"
+              aria-invalid={formError?.field === "name"}
+              onChange={() => formError?.field === "name" && setFormError(null)}
+            />
           </div>
           <div>
             <label className="mb-1 block text-xs font-medium text-text-subtle">
@@ -128,7 +155,12 @@ export function StaffInviteDrawer({
               required
               autoComplete="tel"
               className="h-10"
+              aria-invalid={formError?.field === "phone"}
+              onChange={() => formError?.field === "phone" && setFormError(null)}
             />
+            {formError?.field === "phone" ? (
+              <p className="mt-1 text-xs text-danger">{formError.message}</p>
+            ) : null}
           </div>
           <div>
             <label className="mb-1 block text-xs font-medium text-text-subtle">
@@ -141,10 +173,16 @@ export function StaffInviteDrawer({
               autoCapitalize="off"
               autoCorrect="off"
               className="h-10 font-mono text-sm"
+              aria-invalid={formError?.field === "username"}
+              onChange={() => formError?.field === "username" && setFormError(null)}
             />
-            <p className="mt-1 text-[11px] text-text-subtle">
-              Sign-in at /login with username and the password below.
-            </p>
+            {formError?.field === "username" ? (
+              <p className="mt-1 text-xs text-danger">{formError.message}</p>
+            ) : (
+              <p className="mt-1 text-[11px] text-text-subtle">
+                Sign-in at /login with username and the password below.
+              </p>
+            )}
           </div>
           {fixedRole ? (
             <input type="hidden" name="role" value={fixedRole} />
@@ -161,6 +199,9 @@ export function StaffInviteDrawer({
               triggerClassName="h-10 w-full"
             />
           )}
+          {formError?.field === "role" ? (
+            <p className="-mt-2 text-xs text-danger">{formError.message}</p>
+          ) : null}
           <label className="flex cursor-pointer items-start gap-2 text-sm">
             <input
               type="checkbox"
@@ -180,14 +221,18 @@ export function StaffInviteDrawer({
               <label className="mb-1 block text-xs font-medium text-text-subtle">
                 Initial password
               </label>
-              <Input
+              <PasswordInput
                 name="password"
-                type="password"
                 autoComplete="new-password"
                 required
                 minLength={8}
                 className="h-10"
+                aria-invalid={formError?.field === "password"}
+                onChange={() => formError?.field === "password" && setFormError(null)}
               />
+              {formError?.field === "password" ? (
+                <p className="mt-1 text-xs text-danger">{formError.message}</p>
+              ) : null}
             </div>
           ) : null}
           {!fixedRole ? (
