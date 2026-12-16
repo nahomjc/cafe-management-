@@ -4,6 +4,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 import type { CustomerProfile } from "@/features/customer/use-customer-session";
 
 export function AccountGateDialog({
@@ -52,15 +53,24 @@ export function AccountGateDialog({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/70" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(100%-2rem,24rem)] -translate-x-1/2 -translate-y-1/2 rounded-[var(--radius-lg)] border border-border bg-surface p-5 shadow-xl outline-none">
+        <Dialog.Overlay className="fixed inset-0 z-[8000] bg-black/75 backdrop-blur-[2px]" />
+        <Dialog.Content
+          className={cn(
+            "fixed z-[8001] flex max-h-[min(92dvh,640px)] w-full flex-col outline-none",
+            "inset-x-0 bottom-0 rounded-t-[var(--radius-xl)] border border-border bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-[0_-24px_64px_rgba(0,0,0,0.55)]",
+            "sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:max-w-sm sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[var(--radius-lg)] sm:pb-5 sm:shadow-xl",
+          )}
+        >
           <Dialog.Title className="font-[family-name:var(--font-heading)] text-lg font-semibold">
             Sign in to order
           </Dialog.Title>
           <Dialog.Description className="mt-1 text-sm text-text-muted">
             Use your phone number and password. New guests create an account in one step.
           </Dialog.Description>
-          <form onSubmit={(e) => void submit(e)} className="mt-4 flex flex-col gap-3">
+          <form
+            onSubmit={(e) => void submit(e)}
+            className="mt-4 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto"
+          >
             <label className="text-sm">
               <span className="text-text-muted">Phone</span>
               <Input

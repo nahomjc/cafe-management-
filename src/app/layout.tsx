@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Plus_Jakarta_Sans, Noto_Sans_Ethiopic } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
+import NextTopLoader from "nextjs-toploader";
 import { Toaster } from "sonner";
 import "./globals.css";
 
@@ -63,6 +64,15 @@ export default async function RootLayout({
       className={`${inter.variable} ${jakarta.variable} ${ethiopic.variable} h-full`}
     >
       <body className="flex min-h-full min-w-0 flex-col antialiased overflow-x-clip">
+        <NextTopLoader
+          color="#f59e0b"
+          height={3}
+          showSpinner={false}
+          easing="ease"
+          speed={200}
+          shadow="0 0 12px rgba(245,158,11,0.55)"
+          zIndex={1600}
+        />
         <NextIntlClientProvider messages={messages} locale={locale}>
           {children}
           <Toaster position="top-right" theme="dark" richColors />

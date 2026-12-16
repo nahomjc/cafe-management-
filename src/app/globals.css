@@ -85,6 +85,20 @@ img.media-cover {
   object-fit: cover;
 }
 
+/* Keep Leaflet under modals (checkout delivery picker) */
+.checkout-delivery-map {
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
+}
+
+.checkout-delivery-map .leaflet-container,
+.checkout-delivery-map .leaflet-pane,
+.checkout-delivery-map .leaflet-top,
+.checkout-delivery-map .leaflet-bottom {
+  z-index: 0 !important;
+}
+
 *:focus-visible {
   outline: 2px solid var(--accent-ring);
   outline-offset: 2px;

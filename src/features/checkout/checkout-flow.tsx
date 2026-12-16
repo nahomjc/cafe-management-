@@ -365,16 +365,32 @@ export function CheckoutFlow() {
                         <LocateFixed className="mr-2 h-4 w-4" aria-hidden />
                         Use current location
                       </Button>
-                      <div className="mt-3 overflow-hidden rounded-[var(--radius-lg)] border border-border [&_.leaflet-container]:min-h-[220px] lg:[&_.leaflet-container]:min-h-[min(320px,40vh)]">
-                        <CheckoutPinMap
-                          lat={lat}
-                          lng={lng}
-                          onPick={(la, lo) => {
-                            setLat(la);
-                            setLng(lo);
-                            void quoteDelivery(la, lo);
-                          }}
-                        />
+                      <div
+                        className={cn(
+                          "checkout-delivery-map mt-3 overflow-hidden rounded-[var(--radius-lg)] border border-border",
+                          "[&_.leaflet-container]:min-h-[220px] lg:[&_.leaflet-container]:min-h-[min(320px,40vh)]",
+                          accountOpen && "pointer-events-none",
+                        )}
+                        aria-hidden={accountOpen}
+                      >
+                        {accountOpen ? (
+                          <div
+                            className="flex h-[200px] items-center justify-center bg-surface-2 text-xs text-text-muted lg:min-h-[min(320px,40vh)]"
+                            role="presentation"
+                          >
+                            Map paused while you sign in
+                          </div>
+                        ) : (
+                          <CheckoutPinMap
+                            lat={lat}
+                            lng={lng}
+                            onPick={(la, lo) => {
+                              setLat(la);
+                              setLng(lo);
+                              void quoteDelivery(la, lo);
+                            }}
+                          />
+                        )}
                       </div>
                       <Input
                         className="mt-3"
