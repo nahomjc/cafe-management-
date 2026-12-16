@@ -126,7 +126,7 @@ export default function MenuPage() {
     : [];
 
   return (
-    <div className="flex min-h-[calc(100dvh-5rem)] flex-col bg-bg">
+    <div className="flex min-h-[calc(100dvh-5rem)] flex-col bg-bg lg:min-h-0">
       <CustomerHeader
         title="Menu"
         backHref="/"
@@ -136,22 +136,43 @@ export default function MenuPage() {
           ) : null
         }
       />
-      <div className="px-4 pt-3">
+      <div className="px-4 pt-3 lg:hidden">
         {loading ? (
-          <CategoryChipsSkeleton />
+          <CategoryChipsSkeleton variant="strip" />
         ) : (
-          <CategoryChips categories={categories} activeSlug={categorySlug} />
+          <CategoryChips
+            categories={categories}
+            activeSlug={categorySlug}
+            desktopLayout="sidebar"
+          />
         )}
       </div>
-      <div className="flex-1 px-4 py-4">
+
+      <div className="flex-1 lg:grid lg:grid-cols-[minmax(200px,240px)_1fr] lg:gap-8 lg:px-0 lg:py-6">
+        <aside className="hidden border-r border-border/50 pr-6 lg:block">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-text-subtle">
+            Categories
+          </p>
+          {loading ? (
+            <CategoryChipsSkeleton variant="sidebar" />
+          ) : (
+            <CategoryChips
+              categories={categories}
+              activeSlug={categorySlug}
+              desktopLayout="sidebar"
+            />
+          )}
+        </aside>
+
+        <div className="px-4 py-4 lg:px-0 lg:py-0">
         {loading ? (
           <MenuListSkeleton />
         ) : (
-          <ul className="flex flex-col gap-1">
+          <ul className="flex flex-col gap-1 lg:grid lg:grid-cols-2 lg:gap-3 xl:grid-cols-2">
             {visibleItems.map((item) => (
               <li
                 key={item.id}
-                className="flex items-center gap-3 border-b border-border/50 py-3 last:border-0"
+                className="flex items-center gap-3 border-b border-border/50 py-3 last:border-0 lg:rounded-[var(--radius-lg)] lg:border lg:border-border/70 lg:bg-surface/50 lg:px-3 lg:py-3"
               >
                 <Link
                   href={`/menu/${item.id}`}
@@ -181,6 +202,7 @@ export default function MenuPage() {
             ))}
           </ul>
         )}
+        </div>
       </div>
 
       {picker ? (

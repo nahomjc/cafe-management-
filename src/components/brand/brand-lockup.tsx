@@ -6,19 +6,29 @@ type BrandLockupProps = {
   className?: string;
   /** Full wordmark beside the mark; use `mark` on very tight headers. */
   variant?: "full" | "mark";
+  href?: string;
+  /** Sidebar etc. — show wordmark even when the container is narrower than 380px. */
+  wordmarkVisibility?: "responsive" | "always";
+  ariaLabel?: string;
 };
 
-export function BrandLockup({ className, variant = "full" }: BrandLockupProps) {
+export function BrandLockup({
+  className,
+  variant = "full",
+  href = "/",
+  wordmarkVisibility = "responsive",
+  ariaLabel = "Barachiel Coffee — home",
+}: BrandLockupProps) {
   return (
     <Link
-      href="/"
+      href={href}
       className={cn(
         "group flex min-w-0 items-center gap-2.5 rounded-[var(--radius-md)] outline-none",
         "transition-opacity hover:opacity-95",
         "focus-visible:ring-2 focus-visible:ring-accent-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
         className,
       )}
-      aria-label="Barachiel Coffee — home"
+      aria-label={ariaLabel}
     >
       <span
         className={cn(
@@ -43,7 +53,14 @@ export function BrandLockup({ className, variant = "full" }: BrandLockupProps) {
         />
       </span>
       {variant === "full" ? (
-        <span className="hidden min-w-0 flex-col gap-0.5 leading-none min-[380px]:flex">
+        <span
+          className={cn(
+            "min-w-0 flex-col gap-0.5 leading-none",
+            wordmarkVisibility === "always"
+              ? "flex"
+              : "hidden min-[380px]:flex",
+          )}
+        >
           <span className="truncate font-[family-name:var(--font-heading)] text-[13px] font-extrabold tracking-[0.06em] text-text sm:tracking-[0.08em]">
             BARACHIEL
           </span>

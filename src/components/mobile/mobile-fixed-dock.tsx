@@ -1,3 +1,4 @@
+import { CUSTOMER_DOCK_INNER } from "@/lib/customer-layout";
 import { cn } from "@/lib/utils";
 
 /** Fixed bar aligned to the customer mobile shell (max 480px), centered on wider viewports. */
@@ -18,7 +19,7 @@ export function MobileFixedDock({
       )}
       style={style}
     >
-      <div className="pointer-events-auto w-full max-w-[480px] px-4">{children}</div>
+      <div className={cn("pointer-events-auto", CUSTOMER_DOCK_INNER)}>{children}</div>
     </div>
   );
 }

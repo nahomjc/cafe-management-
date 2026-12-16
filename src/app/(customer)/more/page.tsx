@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 
 export default function MorePage() {
   return (
-    <div className="flex flex-col gap-4 px-4 py-6">
+    <div className="flex flex-col gap-4 px-4 py-6 lg:grid lg:max-w-3xl lg:grid-cols-2 lg:gap-6 lg:px-0 lg:py-8">
       <h1 className="font-[family-name:var(--font-heading)] text-2xl font-bold">
         More
       </h1>

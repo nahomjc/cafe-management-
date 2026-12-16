@@ -46,7 +46,7 @@ export function FulfillmentOption({
       type="button"
       onClick={onSelect}
       className={cn(
-        "flex w-full items-center gap-4 rounded-[var(--radius-lg)] border p-4 text-left transition-colors",
+        "flex h-full w-full items-center gap-4 rounded-[var(--radius-lg)] border p-4 text-left transition-colors",
         selected
           ? "border-accent bg-accent-soft shadow-[0_0_0_1px_rgba(245,158,11,0.35)]"
           : "border-border bg-surface hover:border-border-strong",
@@ -84,7 +84,7 @@ export function CourierOption({
       type="button"
       onClick={onSelect}
       className={cn(
-        "flex w-full flex-col items-start gap-1 rounded-[var(--radius-lg)] border p-4 text-left",
+        "flex h-full w-full flex-col items-start gap-1 rounded-[var(--radius-lg)] border p-4 text-left",
         selected
           ? "border-accent bg-accent-soft"
           : "border-border bg-surface",

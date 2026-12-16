@@ -40,7 +40,7 @@ export function CustomerTabBar() {
   }
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-border/80 bg-[#0c0c0d]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg">
+    <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-border/80 bg-[#0c0c0d]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg lg:hidden">
       <div className="mx-auto flex w-full min-w-0 max-w-[480px] justify-between px-0.5 py-1.5 min-[380px]:justify-around min-[380px]:px-1">
         {tabs.map((tab) => {
           const active =

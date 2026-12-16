@@ -5,6 +5,6 @@ export function isCustomerChromeHidden(pathname: string) {
   return CUSTOMER_CHROME_HIDDEN_PREFIXES.some((p) => pathname.startsWith(p));
 }
 
-/** Sticky offset below the fixed app chrome (56px + safe area). */
+/** Sticky offset below the fixed app chrome (mobile); below desktop header on lg+. */
 export const CUSTOMER_HEADER_STICKY_TOP =
-  "top-[calc(3.5rem+env(safe-area-inset-top,0px))]";
+  "top-[calc(3.5rem+env(safe-area-inset-top,0px))] lg:top-16";

@@ -13,7 +13,13 @@ import { CheckoutPinMap } from "@/components/map/checkout-pin-map";
 import { AccountGateDialog } from "@/features/customer/account-gate-dialog";
 import { useCustomerSession } from "@/features/customer/use-customer-session";
 import { CustomerHeader } from "@/components/customer/customer-header";
-import { MobileFixedDock } from "@/components/mobile/mobile-fixed-dock";
+import { CustomerActionPanel } from "@/components/customer/customer-action-panel";
+import { CustomerPageColumns } from "@/components/customer/customer-page-columns";
+import {
+  CUSTOMER_PAGE_BOTTOM_PAD,
+  CUSTOMER_PAGE_MIN_H,
+} from "@/lib/customer-page-shell";
+import { cn } from "@/lib/utils";
 import { appendOrderToken } from "@/lib/customer-order-tokens";
 import {
   CourierOption,
@@ -209,180 +215,220 @@ export function CheckoutFlow() {
 
   const total = subtotal + (type === "delivery" && fee ? fee : 0);
 
+  const stepCta =
+    step === "fulfillment" ? (
+      <Button className="w-full" size="lg" onClick={continueFromFulfillment}>
+        Continue
+      </Button>
+    ) : step === "courier" ? (
+      <Button className="w-full" size="lg" onClick={() => setStep("details")}>
+        Continue
+      </Button>
+    ) : (
+      <Button
+        className="w-full"
+        size="lg"
+        loading={loading}
+        disabled={lines.length === 0}
+        loadingSkeletonClassName="w-28"
+        onClick={() => {
+          if (customer) void placeOrder();
+          else setAccountOpen(true);
+        }}
+      >
+        Place order
+      </Button>
+    );
+
+  const checkoutSummary = (
+    <>
+      <p className="mb-3 hidden text-sm font-semibold lg:block">Checkout</p>
+      <p className="mb-3 text-xs capitalize text-text-muted">
+        {stepTitle.replace(/&/g, "and")} · {lines.length} item
+        {lines.length === 1 ? "" : "s"}
+      </p>
+      <div className="mb-4 space-y-1 text-sm">
+        <div className="flex justify-between gap-2">
+          <span className="text-text-muted">Subtotal</span>
+          <span className="tabular-nums">{formatETB(subtotal)}</span>
+        </div>
+        {type === "delivery" && fee != null ? (
+          <div className="flex justify-between gap-2">
+            <span className="text-text-muted">Delivery</span>
+            <span className="tabular-nums">{formatETB(fee)}</span>
+          </div>
+        ) : null}
+        <div className="flex justify-between gap-2 pt-2 text-base font-semibold text-accent">
+          <span>Total</span>
+          <span className="tabular-nums">{formatETB(total)}</span>
+        </div>
+      </div>
+      {stepCta}
+    </>
+  );
+
   return (
-    <div className="flex min-h-[calc(100dvh-5rem)] flex-col pb-28">
+    <div className={cn("flex flex-col", CUSTOMER_PAGE_MIN_H, CUSTOMER_PAGE_BOTTOM_PAD)}>
       <CustomerHeader
         title={stepTitle}
         backHref="/cart"
         onBack={step === "fulfillment" ? undefined : goBack}
       />
 
-      <div className="flex flex-1 flex-col gap-4 px-4 py-4">
-        {step === "fulfillment" ? (
-          <>
-            <p className="text-sm text-text-muted">How would you like your order?</p>
-            {(["dine_in", "takeaway", "delivery"] as const).map((t) => (
-              <FulfillmentOption
-                key={t}
-                type={t}
-                selected={type === t}
-                deliveryFeeSantim={t === "delivery" ? fee : null}
-                onSelect={() => {
-                  setType(t);
-                  if (t === "delivery") void quoteDelivery(lat, lng);
-                }}
-              />
-            ))}
-          </>
-        ) : null}
-
-        {step === "courier" ? (
-          <>
-            <p className="text-sm text-text-muted">Who should deliver?</p>
-            <CourierOption
-              title="Our cafe bikes"
-              subtitle={
-                capacity.cafeRidersAvailable > 0
-                  ? `${capacity.cafeRidersAvailable} available · ETA ~10 min`
-                  : `0 on duty now · rider must go online (refreshes every ${capacity.riderStaleMinutes} min)`
-              }
-              selected={dispatchPref === "cafe_first"}
-              onSelect={() => setDispatchPref("cafe_first")}
-            />
-            {capacity.partnerCouriersEnabled ? (
-              <CourierOption
-                title="Partner bike courier"
-                subtitle="ETA ~15 min"
-                selected={dispatchPref === "partner_only"}
-                onSelect={() => setDispatchPref("partner_only")}
-              />
-            ) : null}
-          </>
-        ) : null}
-
-        {step === "details" ? (
-          <>
-            {customer ? (
-              <p className="rounded-[var(--radius-md)] bg-surface px-3 py-2 text-sm">
-                Ordering as <span className="font-semibold">{customer.name}</span>
-              </p>
-            ) : (
-              <p className="text-sm text-text-muted">
-                You&apos;ll sign in with phone + password when you place the order.
-              </p>
-            )}
-            {!customer ? (
-              <Input
-                placeholder="Display name (optional)"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
-            ) : null}
-            {type === "delivery" ? (
-              <div className="text-sm">
-                <p className="font-medium text-text">Delivery location</p>
-                <p className="mt-1 text-xs text-text-muted">
-                  Tap the map, drag the pin, or use your current location.
+      <CustomerPageColumns
+        className="mx-auto w-full px-4 py-4 lg:max-w-5xl lg:px-0 lg:py-6"
+        main={
+          <div className="flex flex-col gap-4 lg:gap-5">
+            {step === "fulfillment" ? (
+              <>
+                <p className="text-sm text-text-muted lg:text-base">
+                  How would you like your order?
                 </p>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="mt-3 w-full"
-                  loading={locating}
-                  loadingSkeletonClassName="w-36"
-                  onClick={useCurrentLocation}
-                >
-                  <LocateFixed className="mr-2 h-4 w-4" aria-hidden />
-                  Use current location
-                </Button>
-                <div className="mt-3 overflow-hidden rounded-[var(--radius-lg)] border border-border">
-                  <CheckoutPinMap
-                    lat={lat}
-                    lng={lng}
-                    onPick={(la, lo) => {
-                      setLat(la);
-                      setLng(lo);
-                      void quoteDelivery(la, lo);
-                    }}
+                <div className="flex flex-col gap-3 lg:grid lg:grid-cols-3 lg:gap-4">
+                  {(["dine_in", "takeaway", "delivery"] as const).map((t) => (
+                    <FulfillmentOption
+                      key={t}
+                      type={t}
+                      selected={type === t}
+                      deliveryFeeSantim={t === "delivery" ? fee : null}
+                      onSelect={() => {
+                        setType(t);
+                        if (t === "delivery") void quoteDelivery(lat, lng);
+                      }}
+                    />
+                  ))}
+                </div>
+              </>
+            ) : null}
+
+            {step === "courier" ? (
+              <>
+                <p className="text-sm text-text-muted">Who should deliver?</p>
+                <div className="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:gap-4">
+                  <CourierOption
+                    title="Our cafe bikes"
+                    subtitle={
+                      capacity.cafeRidersAvailable > 0
+                        ? `${capacity.cafeRidersAvailable} available · ETA ~10 min`
+                        : `0 on duty now · rider must go online (refreshes every ${capacity.riderStaleMinutes} min)`
+                    }
+                    selected={dispatchPref === "cafe_first"}
+                    onSelect={() => setDispatchPref("cafe_first")}
                   />
+                  {capacity.partnerCouriersEnabled ? (
+                    <CourierOption
+                      title="Partner bike courier"
+                      subtitle="ETA ~15 min"
+                      selected={dispatchPref === "partner_only"}
+                      onSelect={() => setDispatchPref("partner_only")}
+                    />
+                  ) : null}
                 </div>
-                <Input
-                  className="mt-3"
-                  placeholder="Landmark / directions"
-                  value={landmark}
-                  onChange={(e) => setLandmark(e.target.value)}
-                />
-                <p className="mt-1 text-[10px] text-text-subtle">
-                  {lat.toFixed(5)}, {lng.toFixed(5)}
-                  {fee != null ? ` · delivery ${formatETB(fee)}` : null}
-                </p>
-              </div>
+              </>
             ) : null}
-            <p className="text-xs font-semibold uppercase text-text-subtle">
-              Payment on {type === "delivery" ? "delivery" : "pickup"}
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {(["cash", "telebirr", "cbe"] as const).map((p) => (
-                <Button
-                  key={p}
-                  size="sm"
-                  variant={payment === p ? "primary" : "outline"}
-                  onClick={() => setPayment(p)}
-                >
-                  {p}
-                </Button>
-              ))}
-            </div>
-            <div className="mt-2 rounded-[var(--radius-md)] border border-border bg-surface p-3 text-sm">
-              <div className="flex justify-between">
-                <span className="text-text-muted">Subtotal</span>
-                <span>{formatETB(subtotal)}</span>
-              </div>
-              {type === "delivery" && fee != null ? (
-                <div className="mt-1 flex justify-between">
-                  <span className="text-text-muted">Delivery</span>
-                  <span>{formatETB(fee)}</span>
-                </div>
-              ) : null}
-              <div className="mt-2 flex justify-between font-semibold text-accent">
-                <span>Total</span>
-                <span>{formatETB(total)}</span>
-              </div>
-            </div>
-          </>
-        ) : null}
-      </div>
 
-      <MobileFixedDock className="bottom-0">
-        <div className="border-t border-border bg-bg-elevated/95 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur">
-          {step === "fulfillment" ? (
-            <Button className="w-full" size="lg" onClick={continueFromFulfillment}>
-              Continue
-            </Button>
-          ) : null}
-          {step === "courier" ? (
-            <Button className="w-full" size="lg" onClick={() => setStep("details")}>
-              Continue
-            </Button>
-          ) : null}
-          {step === "details" ? (
-            <Button
-              className="w-full"
-              size="lg"
-              loading={loading}
-              disabled={lines.length === 0}
-              loadingSkeletonClassName="w-28"
-              onClick={() => {
-                if (customer) void placeOrder();
-                else setAccountOpen(true);
-              }}
-            >
-              Place order
-            </Button>
-          ) : null}
-        </div>
-      </MobileFixedDock>
+            {step === "details" ? (
+              <>
+                {customer ? (
+                  <p className="rounded-[var(--radius-md)] bg-surface px-3 py-2 text-sm lg:px-4 lg:py-3">
+                    Ordering as <span className="font-semibold">{customer.name}</span>
+                  </p>
+                ) : (
+                  <p className="text-sm text-text-muted">
+                    You&apos;ll sign in with phone + password when you place the order.
+                  </p>
+                )}
+                {!customer ? (
+                  <Input
+                    placeholder="Display name (optional)"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className="lg:max-w-md"
+                  />
+                ) : null}
+                {type === "delivery" ? (
+                  <div className="text-sm lg:grid lg:grid-cols-2 lg:gap-8 lg:items-start">
+                    <div>
+                      <p className="font-medium text-text">Delivery location</p>
+                      <p className="mt-1 text-xs text-text-muted">
+                        Tap the map, drag the pin, or use your current location.
+                      </p>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="mt-3 w-full lg:w-auto"
+                        loading={locating}
+                        loadingSkeletonClassName="w-36"
+                        onClick={useCurrentLocation}
+                      >
+                        <LocateFixed className="mr-2 h-4 w-4" aria-hidden />
+                        Use current location
+                      </Button>
+                      <div className="mt-3 overflow-hidden rounded-[var(--radius-lg)] border border-border [&_.leaflet-container]:min-h-[220px] lg:[&_.leaflet-container]:min-h-[min(320px,40vh)]">
+                        <CheckoutPinMap
+                          lat={lat}
+                          lng={lng}
+                          onPick={(la, lo) => {
+                            setLat(la);
+                            setLng(lo);
+                            void quoteDelivery(la, lo);
+                          }}
+                        />
+                      </div>
+                      <Input
+                        className="mt-3"
+                        placeholder="Landmark / directions"
+                        value={landmark}
+                        onChange={(e) => setLandmark(e.target.value)}
+                      />
+                      <p className="mt-1 text-[10px] text-text-subtle">
+                        {lat.toFixed(5)}, {lng.toFixed(5)}
+                        {fee != null ? ` · delivery ${formatETB(fee)}` : null}
+                      </p>
+                    </div>
+                    <CheckoutPaymentSection
+                      orderType={type}
+                      payment={payment}
+                      onPayment={setPayment}
+                    />
+                  </div>
+                ) : (
+                  <CheckoutPaymentSection
+                    orderType={type}
+                    payment={payment}
+                    onPayment={setPayment}
+                  />
+                )}
+                <div className="mt-2 rounded-[var(--radius-md)] border border-border bg-surface p-3 text-sm lg:hidden">
+                  <div className="flex justify-between">
+                    <span className="text-text-muted">Subtotal</span>
+                    <span>{formatETB(subtotal)}</span>
+                  </div>
+                  {type === "delivery" && fee != null ? (
+                    <div className="mt-1 flex justify-between">
+                      <span className="text-text-muted">Delivery</span>
+                      <span>{formatETB(fee)}</span>
+                    </div>
+                  ) : null}
+                  <div className="mt-2 flex justify-between font-semibold text-accent">
+                    <span>Total</span>
+                    <span>{formatETB(total)}</span>
+                  </div>
+                </div>
+              </>
+            ) : null}
+          </div>
+        }
+        aside={
+          <CustomerActionPanel
+            mobileDockClassName="bottom-0"
+            desktopClassName="lg:top-24"
+          >
+            {checkoutSummary}
+          </CustomerActionPanel>
+        }
+      />
 
       <AccountGateDialog
         open={accountOpen}
@@ -393,6 +439,37 @@ export function CheckoutFlow() {
           void placeOrder({ name: c.name, phone: c.phone });
         }}
       />
+    </div>
+  );
+}
+
+function CheckoutPaymentSection({
+  orderType,
+  payment,
+  onPayment,
+}: {
+  orderType: OrderType;
+  payment: "cash" | "telebirr" | "cbe";
+  onPayment: (p: "cash" | "telebirr" | "cbe") => void;
+}) {
+  return (
+    <div className="mt-4 lg:mt-0">
+      <p className="text-xs font-semibold uppercase text-text-subtle">
+        Payment on {orderType === "delivery" ? "delivery" : "pickup"}
+      </p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {(["cash", "telebirr", "cbe"] as const).map((p) => (
+          <Button
+            key={p}
+            size="sm"
+            className="lg:px-5"
+            variant={payment === p ? "primary" : "outline"}
+            onClick={() => onPayment(p)}
+          >
+            {p}
+          </Button>
+        ))}
+      </div>
     </div>
   );
 }

@@ -1,6 +1,5 @@
-import Link from "next/link";
-import { Coffee } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { BrandLockup } from "@/components/brand/brand-lockup";
 import { AdminNav } from "@/components/app/admin-nav";
 import { requireStaffSession } from "@/lib/auth/session";
 import { NewOrderAlert } from "@/features/orders/new-order-alert";
@@ -17,19 +16,14 @@ export default async function AdminLayout({
     <div className="flex min-h-dvh bg-bg">
       <aside className="hidden w-[272px] shrink-0 flex-col border-r border-border bg-[#121214] lg:flex">
         <div className="border-b border-border p-5">
-          <Link href="/admin" className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-md)] bg-accent text-on-accent">
-              <Coffee className="h-5 w-5" />
-            </span>
-            <span>
-              <p className="font-[family-name:var(--font-heading)] text-base font-bold leading-tight">
-                {t("name")}
-              </p>
-              <p className="text-[11px] uppercase tracking-wide text-text-subtle">
-                Admin
-              </p>
-            </span>
-          </Link>
+          <BrandLockup
+            href="/admin"
+            wordmarkVisibility="always"
+            ariaLabel={`${t("name")} — admin dashboard`}
+          />
+          <p className="mt-3 text-[11px] uppercase tracking-wide text-text-subtle">
+            Admin
+          </p>
         </div>
         <AdminNav role={staff.role} />
         <div className="mt-auto border-t border-border p-4">

@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-/** Shared mobile chrome (customer + rider): dark bg, max width, bottom tab padding. */
+/** Shared shell: phone-width on small screens; full main column on lg+ (customer layout adds sidebar). */
 export function MobileAppShell({
   children,
   className,
@@ -11,7 +11,9 @@ export function MobileAppShell({
   return (
     <div
       className={cn(
-        "mx-auto flex min-h-dvh w-full min-w-0 max-w-[480px] flex-col overflow-x-clip bg-bg pb-[calc(5rem+env(safe-area-inset-bottom,0px))]",
+        "mx-auto flex min-h-dvh w-full min-w-0 flex-col overflow-x-clip bg-bg",
+        "max-w-[480px] pb-[calc(5rem+env(safe-area-inset-bottom,0px))]",
+        "lg:mx-0 lg:max-w-none lg:bg-gradient-to-b lg:from-bg lg:to-[#0c0c0d] lg:pb-8",
         className,
       )}
     >

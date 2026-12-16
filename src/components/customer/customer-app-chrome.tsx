@@ -16,7 +16,7 @@ export function CustomerAppChrome() {
     <>
       <header
         className={cn(
-          "pointer-events-none fixed inset-x-0 top-0 z-50",
+          "pointer-events-none fixed inset-x-0 top-0 z-50 lg:hidden",
           "border-b border-white/[0.06]",
           "bg-bg/80 backdrop-blur-xl backdrop-saturate-150",
           "supports-[backdrop-filter]:bg-bg/65",
@@ -35,7 +35,7 @@ export function CustomerAppChrome() {
         />
       </header>
       <div
-        className="shrink-0"
+        className="shrink-0 lg:hidden"
         style={{ height: "calc(3.5rem + env(safe-area-inset-top, 0px))" }}
         aria-hidden
       />

@@ -43,15 +43,7 @@ export default async function AdminSectionPage({
   }
 
   if (section === "" || section === "dashboard") {
-    const t = await getTranslations("nav");
-    return (
-      <div className="flex flex-col gap-4">
-        <h1 className="font-[family-name:var(--font-heading)] text-2xl font-bold">
-          {t("dashboard")}
-        </h1>
-        <AdminDashboard />
-      </div>
-    );
+    return <AdminDashboard />;
   }
 
   const t = await getTranslations("nav");

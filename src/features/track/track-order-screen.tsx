@@ -217,7 +217,7 @@ export function TrackOrderScreen({
   }
 
   return (
-    <div className="flex min-h-[calc(100dvh-5rem)] flex-col pb-6">
+    <div className="flex min-h-[calc(100dvh-5rem)] flex-col pb-6 lg:mx-auto lg:min-h-0 lg:max-w-3xl lg:pb-10">
       <CustomerHeader
         title={`Order #${data.orderNumber}`}
         backHref="/orders"
@@ -229,7 +229,7 @@ export function TrackOrderScreen({
       />
 
       {showMap && data.dest ? (
-        <section className="relative mx-auto w-full max-w-lg px-4 pt-3">
+        <section className="relative mx-auto w-full px-4 pt-3 lg:px-0">
           <div className="relative overflow-hidden rounded-[var(--radius-lg)] border border-border/80 shadow-[0_12px_40px_rgba(0,0,0,0.45)]">
             <DeliveryTrackMap
               className="h-[min(42vh,340px)] w-full"
@@ -273,7 +273,7 @@ export function TrackOrderScreen({
         </section>
       ) : null}
 
-      <main className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-4 px-4 pt-4">
+      <main className="mx-auto flex w-full flex-1 flex-col gap-4 px-4 pt-4 lg:px-0">
         <Card className="border-border/80 bg-gradient-to-br from-surface via-surface to-surface-2/60">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">

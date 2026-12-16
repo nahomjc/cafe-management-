@@ -17,11 +17,36 @@ export function MapSkeleton({
   );
 }
 
-export function CategoryChipsSkeleton() {
+export function CategoryChipsSkeleton({
+  variant = "strip",
+}: {
+  variant?: "strip" | "grid" | "sidebar";
+} = {}) {
+  if (variant === "grid") {
+    return (
+      <div
+        className="hidden grid-cols-3 gap-3 lg:grid xl:grid-cols-4 2xl:grid-cols-5"
+        aria-hidden
+      >
+        {Array.from({ length: 6 }).map((_, i) => (
+          <Skeleton key={i} className="h-[72px] rounded-[var(--radius-lg)]" />
+        ))}
+      </div>
+    );
+  }
+  if (variant === "sidebar") {
+    return (
+      <div className="hidden flex-col gap-2 lg:flex" aria-hidden>
+        {Array.from({ length: 6 }).map((_, i) => (
+          <Skeleton key={i} className="h-11 w-full rounded-[var(--radius-md)]" />
+        ))}
+      </div>
+    );
+  }
   return (
-    <div className="flex gap-2 overflow-hidden" aria-hidden>
+    <div className="flex gap-2 overflow-hidden lg:hidden" aria-hidden>
       {Array.from({ length: 5 }).map((_, i) => (
-        <Skeleton key={i} className="h-9 w-20 shrink-0 rounded-full" />
+        <Skeleton key={i} className="h-[60px] w-[72px] shrink-0 rounded-[var(--radius-md)]" />
       ))}
     </div>
   );
