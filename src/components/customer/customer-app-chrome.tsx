@@ -15,6 +15,7 @@ export function CustomerAppChrome() {
   return (
     <>
       <header
+        data-customer-chrome
         className={cn(
           "pointer-events-none fixed inset-x-0 top-0 z-50",
           "border-b border-white/[0.06]",

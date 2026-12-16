@@ -1,0 +1,29 @@
+.glow {
+  opacity: 0;
+}
+
+.stagePhoto {
+  opacity: 0;
+}
+
+.divider {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.tagline {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.draw {
+  opacity: 0;
+}
+
+.fill {
+  opacity: 0;
+}
+
+.textReveal {
+  opacity: 0;
+}

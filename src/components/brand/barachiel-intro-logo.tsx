@@ -1,6 +1,11 @@
 import { forwardRef, type SVGProps } from "react";
+import styles from "@/components/brand/intro-loader.module.css";
 
-/** Inline mark for the intro loader — stroke groups are animated with GSAP. */
+const ORANGE = "#F7931E";
+const GOLD = "#E4B04A";
+const WHITE = "#F4F4F5";
+
+/** Hand-tuned SVG mark for the intro — parts animate with GSAP (`intro-draw` / `intro-fill`). */
 export const BarachielIntroLogo = forwardRef<SVGSVGElement, SVGProps<SVGSVGElement>>(
   function BarachielIntroLogo({ className, ...props }, ref) {
     return (
@@ -15,72 +20,147 @@ export const BarachielIntroLogo = forwardRef<SVGSVGElement, SVGProps<SVGSVGEleme
         {...props}
       >
         <title id="barachiel-intro-logo-title">Barachiel Coffee</title>
+        <defs>
+          <path
+            id="barachiel-arc-top"
+            d="M 32 108 A 68 68 0 0 1 168 108"
+            fill="none"
+          />
+          <path
+            id="barachiel-arc-bottom"
+            d="M 48 124 A 52 52 0 0 0 152 124"
+            fill="none"
+          />
+        </defs>
+
         <circle
-          className="intro-draw"
-          data-intro-part="ring"
+          className={`intro-fill ${styles.fill}`}
+          data-intro-part="disc"
           cx="100"
           cy="100"
-          r="88"
-          stroke="var(--accent)"
-          strokeWidth="2.5"
+          r="96"
+          fill="#050505"
         />
-        <path
-          className="intro-draw"
-          data-intro-part="saucer"
-          d="M 58 118 Q 100 132 142 118"
-          stroke="var(--accent)"
-          strokeWidth="4"
-          strokeLinecap="round"
-        />
-        <path
-          className="intro-draw"
-          data-intro-part="saucer-line"
-          d="M 48 118 Q 100 138 152 118"
-          stroke="var(--accent)"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          opacity="0.85"
-        />
-        <path
-          className="intro-fill"
-          data-intro-part="cup"
-          d="M 72 78 C 72 62 128 62 128 78 L 124 108 C 124 118 76 118 76 108 Z"
-          fill="var(--accent)"
-        />
-        <path
-          className="intro-draw"
-          data-intro-part="steam-light"
-          d="M 92 52 C 88 42 96 32 92 22"
-          stroke="#f4f4f5"
-          strokeWidth="3"
-          strokeLinecap="round"
-        />
-        <path
-          className="intro-draw"
-          data-intro-part="steam-accent"
-          d="M 112 54 C 116 44 108 34 112 24"
-          stroke="var(--accent)"
-          strokeWidth="3"
-          strokeLinecap="round"
-        />
+
         <circle
-          className="intro-fill"
-          data-intro-part="bean-ring"
-          cx="128"
-          cy="148"
-          r="10"
-          fill="var(--accent)"
+          className={`intro-draw ${styles.draw}`}
+          data-intro-part="inner-ring"
+          cx="100"
+          cy="100"
+          r="91"
+          stroke={GOLD}
+          strokeWidth="1.35"
+        />
+
+        <g
+          className={`intro-fill ${styles.textReveal}`}
+          data-intro-part="barachiel"
+          fill={WHITE}
+          fontFamily="var(--font-heading), system-ui, sans-serif"
+          fontSize="13.5"
+          fontWeight="800"
+          letterSpacing="0.14em"
+        >
+          <text>
+            <textPath href="#barachiel-arc-top" startOffset="50%" textAnchor="middle">
+              BARACHIEL
+            </textPath>
+          </text>
+        </g>
+
+        <path
+          className={`intro-fill ${styles.fill}`}
+          data-intro-part="cup"
+          d="M 74 74 C 74 60 126 60 126 74 L 122 104 C 122 114 78 114 78 104 Z"
+          fill={ORANGE}
+        />
+
+        <path
+          className={`intro-draw ${styles.draw}`}
+          data-intro-part="saucer"
+          d="M 62 116 Q 100 128 138 116"
+          stroke={ORANGE}
+          strokeWidth="3.25"
+          strokeLinecap="round"
+        />
+        <path
+          className={`intro-draw ${styles.draw}`}
+          data-intro-part="saucer-line"
+          d="M 54 118 Q 100 134 146 118"
+          stroke={ORANGE}
+          strokeWidth="2"
+          strokeLinecap="round"
+          opacity="0.9"
+        />
+
+        <path
+          className={`intro-draw ${styles.draw}`}
+          data-intro-part="steam-a"
+          d="M 94 66 C 90 56 96 46 93 36"
+          stroke={WHITE}
+          strokeWidth="2.35"
+          strokeLinecap="round"
+        />
+        <path
+          className={`intro-draw ${styles.draw}`}
+          data-intro-part="steam-b"
+          d="M 108 68 C 112 56 106 46 109 36"
+          stroke={WHITE}
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          opacity="0.92"
+        />
+
+        <g
+          className={`intro-fill ${styles.textReveal}`}
+          data-intro-part="coffee"
+          fill={WHITE}
+          fontFamily="var(--font-heading), system-ui, sans-serif"
+          fontSize="11.5"
+          fontWeight="700"
+          letterSpacing="0.22em"
+        >
+          <text x="100" y="138" textAnchor="middle">
+            C
+            <tspan fill={ORANGE}>O</tspan>
+            FFEE
+          </text>
+        </g>
+
+        <circle
+          className={`intro-fill ${styles.fill}`}
+          data-intro-part="coffee-bean"
+          cx="100"
+          cy="135.5"
+          r="3.2"
+          fill="#111"
         />
         <ellipse
-          className="intro-fill"
-          data-intro-part="bean"
-          cx="128"
-          cy="148"
-          rx="3.5"
-          ry="5"
-          fill="var(--bg)"
-          transform="rotate(-25 128 148)"
+          className={`intro-fill ${styles.fill}`}
+          data-intro-part="coffee-bean-mark"
+          cx="100"
+          cy="135.5"
+          rx="1.1"
+          ry="1.6"
+          fill={WHITE}
+          opacity="0.85"
+          transform="rotate(-20 100 135.5)"
         />
+
+        <g
+          className={`intro-fill ${styles.textReveal}`}
+          data-intro-part="amharic"
+          fill={WHITE}
+          fontFamily="var(--font-sans), 'Noto Sans Ethiopic', sans-serif"
+          fontSize="12"
+          fontWeight="600"
+        >
+          <text>
+            <textPath href="#barachiel-arc-bottom" startOffset="50%" textAnchor="middle">
+              ባራኪኤል
+            </textPath>
+          </text>
+        </g>
       </svg>
     );
   },

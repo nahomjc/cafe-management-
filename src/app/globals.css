@@ -71,6 +71,12 @@ body {
   max-width: 100vw;
 }
 
+html[data-intro-pending] [data-intro-page-content],
+html[data-intro-pending] [data-customer-chrome] {
+  opacity: 0;
+  pointer-events: none;
+}
+
 img,
 video {
   max-width: 100%;
