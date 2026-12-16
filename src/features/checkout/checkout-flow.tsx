@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { LocateFixed } from "lucide-react";
 import { formatETB } from "@/lib/money";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useCartStore } from "@/features/cart/store";
 import { createIdempotencyKey } from "@/lib/tokens";
@@ -240,13 +241,32 @@ export function CheckoutFlow() {
       </Button>
     );
 
+  const stepLabel = stepTitle.replace(/\s*&\s*/g, " and ");
+
   const checkoutSummary = (
     <>
       <p className="mb-3 hidden text-sm font-semibold lg:block">Checkout</p>
-      <p className="mb-3 text-xs capitalize text-text-muted">
-        {stepTitle.replace(/&/g, "and")} · {lines.length} item
+      <p className="mb-3 text-xs text-text-muted">
+        {stepLabel} · {lines.length} item
         {lines.length === 1 ? "" : "s"}
       </p>
+      {lines.length > 0 ? (
+        <ul className="mb-4 hidden max-h-40 space-y-2 overflow-y-auto border-b border-border pb-4 lg:block">
+          {lines.map((line) => (
+            <li
+              key={line.key}
+              className="flex justify-between gap-3 text-sm"
+            >
+              <span className="min-w-0 truncate text-text-muted">
+                {line.quantity}× {line.name}
+              </span>
+              <span className="shrink-0 tabular-nums text-text">
+                {formatETB(line.unitPriceSantim * line.quantity)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
       <div className="mb-4 space-y-1 text-sm">
         <div className="flex justify-between gap-2">
           <span className="text-text-muted">Subtotal</span>
@@ -276,9 +296,14 @@ export function CheckoutFlow() {
       />
 
       <CustomerPageColumns
-        className="mx-auto w-full px-4 py-4 lg:max-w-5xl lg:px-0 lg:py-6"
+        className="w-full px-4 py-4 lg:px-0 lg:py-6"
         main={
-          <div className="flex flex-col gap-4 lg:gap-5">
+          <div
+            className={cn(
+              "flex flex-col gap-4 lg:gap-5",
+              step === "details" && "lg:max-w-2xl",
+            )}
+          >
             {step === "fulfillment" ? (
               <>
                 <p className="text-sm text-text-muted lg:text-base">
@@ -330,92 +355,96 @@ export function CheckoutFlow() {
             {step === "details" ? (
               <>
                 {customer ? (
-                  <p className="rounded-[var(--radius-md)] bg-surface px-3 py-2 text-sm lg:px-4 lg:py-3">
+                  <p className="rounded-[var(--radius-md)] border border-border/60 bg-surface px-3 py-2.5 text-sm lg:px-4 lg:py-3">
                     Ordering as <span className="font-semibold">{customer.name}</span>
                   </p>
                 ) : (
-                  <p className="text-sm text-text-muted">
-                    You&apos;ll sign in with phone + password when you place the order.
-                  </p>
+                  <Card className="space-y-3 p-4 lg:p-5">
+                    <p className="text-sm text-text-muted">
+                      You&apos;ll sign in with phone + password when you place the order.
+                    </p>
+                    <Input
+                      placeholder="Display name (optional)"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                    />
+                  </Card>
                 )}
-                {!customer ? (
-                  <Input
-                    placeholder="Display name (optional)"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    className="lg:max-w-md"
-                  />
-                ) : null}
                 {type === "delivery" ? (
-                  <div className="text-sm lg:grid lg:grid-cols-2 lg:gap-8 lg:items-start">
+                  <Card className="space-y-4 p-4 text-sm lg:p-5">
                     <div>
                       <p className="font-medium text-text">Delivery location</p>
                       <p className="mt-1 text-xs text-text-muted">
                         Tap the map, drag the pin, or use your current location.
                       </p>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="mt-3 w-full lg:w-auto"
-                        loading={locating}
-                        loadingSkeletonClassName="w-36"
-                        onClick={useCurrentLocation}
-                      >
-                        <LocateFixed className="mr-2 h-4 w-4" aria-hidden />
-                        Use current location
-                      </Button>
-                      <div
-                        className={cn(
-                          "checkout-delivery-map mt-3 overflow-hidden rounded-[var(--radius-lg)] border border-border",
-                          "[&_.leaflet-container]:min-h-[220px] lg:[&_.leaflet-container]:min-h-[min(320px,40vh)]",
-                          accountOpen && "pointer-events-none",
-                        )}
-                        aria-hidden={accountOpen}
-                      >
-                        {accountOpen ? (
-                          <div
-                            className="flex h-[200px] items-center justify-center bg-surface-2 text-xs text-text-muted lg:min-h-[min(320px,40vh)]"
-                            role="presentation"
-                          >
-                            Map paused while you sign in
-                          </div>
-                        ) : (
-                          <CheckoutPinMap
-                            lat={lat}
-                            lng={lng}
-                            onPick={(la, lo) => {
-                              setLat(la);
-                              setLng(lo);
-                              void quoteDelivery(la, lo);
-                            }}
-                          />
-                        )}
-                      </div>
-                      <Input
-                        className="mt-3"
-                        placeholder="Landmark / directions"
-                        value={landmark}
-                        onChange={(e) => setLandmark(e.target.value)}
-                      />
-                      <p className="mt-1 text-[10px] text-text-subtle">
-                        {lat.toFixed(5)}, {lng.toFixed(5)}
-                        {fee != null ? ` · delivery ${formatETB(fee)}` : null}
-                      </p>
                     </div>
-                    <CheckoutPaymentSection
-                      orderType={type}
-                      payment={payment}
-                      onPayment={setPayment}
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="w-full sm:w-auto"
+                      loading={locating}
+                      loadingSkeletonClassName="w-36"
+                      onClick={useCurrentLocation}
+                    >
+                      <LocateFixed className="mr-2 h-4 w-4" aria-hidden />
+                      Use current location
+                    </Button>
+                    <div
+                      className={cn(
+                        "checkout-delivery-map overflow-hidden rounded-[var(--radius-md)] border border-border",
+                        "[&_.leaflet-container]:min-h-[220px] lg:[&_.leaflet-container]:min-h-[280px]",
+                        accountOpen && "pointer-events-none",
+                      )}
+                      aria-hidden={accountOpen}
+                    >
+                      {accountOpen ? (
+                        <div
+                          className="flex h-[220px] items-center justify-center bg-surface-2 text-xs text-text-muted lg:h-[280px]"
+                          role="presentation"
+                        >
+                          Map paused while you sign in
+                        </div>
+                      ) : (
+                        <CheckoutPinMap
+                          lat={lat}
+                          lng={lng}
+                          onPick={(la, lo) => {
+                            setLat(la);
+                            setLng(lo);
+                            void quoteDelivery(la, lo);
+                          }}
+                        />
+                      )}
+                    </div>
+                    <Input
+                      placeholder="Landmark / directions"
+                      value={landmark}
+                      onChange={(e) => setLandmark(e.target.value)}
                     />
-                  </div>
-                ) : (
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-text-muted">
+                      <span className="font-mono tabular-nums">
+                        {lat.toFixed(5)}, {lng.toFixed(5)}
+                      </span>
+                      {fee != null ? (
+                        <span className="font-medium text-text">
+                          Delivery {formatETB(fee)}
+                        </span>
+                      ) : (
+                        <span className="text-[var(--warning)]">
+                          Outside delivery zone
+                        </span>
+                      )}
+                    </div>
+                  </Card>
+                ) : null}
+                <Card className="p-4 lg:p-5">
                   <CheckoutPaymentSection
                     orderType={type}
                     payment={payment}
                     onPayment={setPayment}
                   />
-                )}
+                </Card>
                 <div className="mt-2 rounded-[var(--radius-md)] border border-border bg-surface p-3 text-sm lg:hidden">
                   <div className="flex justify-between">
                     <span className="text-text-muted">Subtotal</span>
@@ -469,16 +498,16 @@ function CheckoutPaymentSection({
   onPayment: (p: "cash" | "telebirr" | "cbe") => void;
 }) {
   return (
-    <div className="mt-4 lg:mt-0">
-      <p className="text-xs font-semibold uppercase text-text-subtle">
+    <div>
+      <p className="text-xs font-semibold uppercase tracking-wide text-text-subtle">
         Payment on {orderType === "delivery" ? "delivery" : "pickup"}
       </p>
-      <div className="mt-2 flex flex-wrap gap-2">
+      <div className="mt-3 grid grid-cols-3 gap-2 sm:max-w-md lg:max-w-none">
         {(["cash", "telebirr", "cbe"] as const).map((p) => (
           <Button
             key={p}
             size="sm"
-            className="lg:px-5"
+            className="w-full capitalize lg:h-10"
             variant={payment === p ? "primary" : "outline"}
             onClick={() => onPayment(p)}
           >
