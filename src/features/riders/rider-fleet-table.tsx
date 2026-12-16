@@ -19,6 +19,7 @@ export type RiderFleetRow = {
     phone: string | null;
     bikeId: string | null;
     isActive: boolean;
+    lastSeenAt: string | null;
   };
   username: string | null;
   bikeLabel: string | null;
@@ -34,9 +35,11 @@ function riderTypeLabel(type: string) {
 export function RiderFleetTable({
   rows,
   bikes,
+  riderStaleMinutes = 5,
 }: {
   rows: RiderFleetRow[];
   bikes: BikeOption[];
+  riderStaleMinutes?: number;
 }) {
   const [editId, setEditId] = useState<string | null>(null);
   const [, startDelete] = useTransition();
@@ -104,7 +107,11 @@ export function RiderFleetTable({
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex flex-wrap items-center gap-2">
-                      <RiderPresenceBadge presence={r.rider.presence} />
+                      <RiderPresenceBadge
+                        presence={r.rider.presence}
+                        lastSeenAt={r.rider.lastSeenAt}
+                        staleMinutes={riderStaleMinutes}
+                      />
                       {!r.rider.isActive ? (
                         <Badge tone="muted">Inactive</Badge>
                       ) : null}

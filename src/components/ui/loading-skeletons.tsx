@@ -107,22 +107,27 @@ export function CardListSkeleton({ count = 3 }: { count?: number }) {
 
 export function TrackPageSkeleton() {
   return (
-    <div className="flex min-h-[calc(100dvh-5rem)] flex-col" aria-busy>
+    <div className="flex min-h-[calc(100dvh-5rem)] flex-col pb-6" aria-busy>
       <div className="border-b border-border/60 px-4 py-3">
-        <Skeleton className="h-6 w-32" />
+        <div className="mx-auto flex max-w-lg items-center gap-3">
+          <Skeleton className="size-9 shrink-0 rounded-full" />
+          <Skeleton className="h-6 flex-1 max-w-[140px]" />
+          <Skeleton className="h-6 w-20 rounded-full" />
+        </div>
       </div>
-      <div className="mx-4 mt-4">
-        <MapSkeleton heightClass="h-[min(48vh,380px)]" />
+      <div className="mx-auto w-full max-w-lg px-4 pt-3">
+        <MapSkeleton heightClass="h-[min(42vh,340px)]" />
       </div>
-      <div className="flex flex-col gap-4 px-4 py-4">
-        <CardSkeleton lines={3} />
+      <div className="mx-auto flex w-full max-w-lg flex-col gap-4 px-4 pt-4">
+        <CardSkeleton lines={4} />
+        <CardSkeleton lines={2} />
         <div className="rounded-[var(--radius-lg)] border border-border bg-surface p-4">
           <Skeleton className="h-4 w-28" />
-          <div className="mt-4 space-y-3">
+          <div className="mt-4 space-y-4">
             {Array.from({ length: 4 }).map((_, i) => (
               <div key={i} className="flex gap-3">
-                <Skeleton className="h-8 w-8 shrink-0 rounded-full" />
-                <Skeleton className="h-4 flex-1" />
+                <Skeleton className="size-8 shrink-0 rounded-full" />
+                <Skeleton className="h-4 flex-1 max-w-[200px]" />
               </div>
             ))}
           </div>

@@ -12,17 +12,17 @@ import { getMapAttribution, getMapTileUrl } from "@/lib/map/config";
 import "leaflet/dist/leaflet.css";
 
 const destIcon = L.divIcon({
-  className: "",
-  html: '<div style="width:14px;height:14px;border-radius:50%;background:#f59e0b;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)"></div>',
-  iconSize: [14, 14],
-  iconAnchor: [7, 7],
+  className: "track-map-marker",
+  html: '<span class="track-map-marker__dest" aria-hidden></span>',
+  iconSize: [22, 22],
+  iconAnchor: [11, 11],
 });
 
 const riderIcon = L.divIcon({
-  className: "",
-  html: '<div style="width:16px;height:16px;border-radius:50%;background:#22c55e;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);transition:transform .6s ease"></div>',
-  iconSize: [16, 16],
-  iconAnchor: [8, 8],
+  className: "track-map-marker",
+  html: '<span class="track-map-marker__rider" aria-hidden></span>',
+  iconSize: [24, 24],
+  iconAnchor: [12, 12],
 });
 
 function FitBounds({

@@ -19,6 +19,10 @@ import {
   CourierOption,
   FulfillmentOption,
 } from "@/components/customer/fulfillment-option";
+import {
+  CAFE_ORIGIN_LAT,
+  CAFE_ORIGIN_LNG,
+} from "@/lib/geo/cafe-origin";
 
 type OrderType = "dine_in" | "takeaway" | "delivery";
 type Step = "fulfillment" | "courier" | "details";
@@ -34,8 +38,8 @@ export function CheckoutFlow() {
   const [name, setName] = useState("");
   const [payment, setPayment] = useState<"cash" | "telebirr" | "cbe">("cash");
   const [landmark, setLandmark] = useState("");
-  const [lat, setLat] = useState(9.03);
-  const [lng, setLng] = useState(38.75);
+  const [lat, setLat] = useState(CAFE_ORIGIN_LAT);
+  const [lng, setLng] = useState(CAFE_ORIGIN_LNG);
   const [fee, setFee] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
   const [locating, setLocating] = useState(false);
@@ -47,6 +51,7 @@ export function CheckoutFlow() {
   const [capacity, setCapacity] = useState({
     partnerCouriersEnabled: false,
     cafeRidersAvailable: 0,
+    riderStaleMinutes: 5,
   });
 
   useEffect(() => {
@@ -57,6 +62,7 @@ export function CheckoutFlow() {
           setCapacity({
             partnerCouriersEnabled: Boolean(j.data.partnerCouriersEnabled),
             cafeRidersAvailable: Number(j.data.cafeRidersAvailable ?? 0),
+            riderStaleMinutes: Number(j.data.riderStaleMinutes ?? 5),
           });
         }
       })
@@ -235,7 +241,11 @@ export function CheckoutFlow() {
             <p className="text-sm text-text-muted">Who should deliver?</p>
             <CourierOption
               title="Our cafe bikes"
-              subtitle={`${capacity.cafeRidersAvailable} available · ETA ~10 min`}
+              subtitle={
+                capacity.cafeRidersAvailable > 0
+                  ? `${capacity.cafeRidersAvailable} available · ETA ~10 min`
+                  : `0 on duty now · rider must go online (refreshes every ${capacity.riderStaleMinutes} min)`
+              }
               selected={dispatchPref === "cafe_first"}
               onSelect={() => setDispatchPref("cafe_first")}
             />

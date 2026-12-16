@@ -11,8 +11,13 @@ import { CustomerHeader } from "@/components/customer/customer-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCustomerSession } from "@/features/customer/use-customer-session";
 
-const DEFAULT_LAT = 9.03;
-const DEFAULT_LNG = 38.75;
+import {
+  CAFE_ORIGIN_LAT,
+  CAFE_ORIGIN_LNG,
+} from "@/lib/geo/cafe-origin";
+
+const DEFAULT_LAT = CAFE_ORIGIN_LAT;
+const DEFAULT_LNG = CAFE_ORIGIN_LNG;
 
 export function ProfileForm() {
   const { customer, loading, setCustomer, refresh } = useCustomerSession();

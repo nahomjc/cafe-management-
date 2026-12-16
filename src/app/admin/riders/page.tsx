@@ -11,6 +11,8 @@ import {
   listRecentPayouts,
   listUnpaidRiderEarnings,
 } from "@/server/services/payouts";
+import { getSetting } from "@/lib/settings/get-setting";
+import { markStaleRidersOffline } from "@/server/services/dispatch";
 
 export const dynamic = "force-dynamic";
 
@@ -42,6 +44,8 @@ export default async function AdminRidersPage({ searchParams }: Props) {
     .orderBy(asc(bikes.label));
   const unpaid = await listUnpaidRiderEarnings();
   const payouts = await listRecentPayouts();
+  await markStaleRidersOffline();
+  const riderStaleMinutes = await getSetting("rider_stale_minutes");
   const { rows, total } = await queryAdminRiders(listParams);
 
   const today = new Date().toISOString().slice(0, 10);
@@ -72,6 +76,7 @@ export default async function AdminRidersPage({ searchParams }: Props) {
             phone: r.rider.phone,
             bikeId: r.rider.bikeId,
             isActive: r.rider.isActive,
+            lastSeenAt: r.rider.lastSeenAt?.toISOString() ?? null,
           },
           username: r.username,
           bikeLabel: r.bikeLabel,
@@ -81,6 +86,7 @@ export default async function AdminRidersPage({ searchParams }: Props) {
         unpaid={unpaid}
         payouts={payouts}
         today={today}
+        riderStaleMinutes={riderStaleMinutes}
       />
     </AdminPage>
   );

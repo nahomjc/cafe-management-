@@ -53,15 +53,16 @@ async function main() {
 
   const defaultSettings: Record<string, unknown> = {
     cafe_name: "Barachiel Cafe",
-    cafe_lat: 9.03,
-    cafe_lng: 38.74,
+    cafe_lat: 8.9859568,
+    cafe_lng: 38.8564346,
+    cafe_landmark: "Barachiel Cafe",
     opening_hours: { mon: ["07:00", "22:00"], default: ["07:00", "22:00"] },
     partner_couriers_enabled: false,
     sms_enabled: false,
     offer_timeout_seconds: 90,
     road_factor: 1.3,
     avg_bike_speed_kmh: 15,
-    max_delivery_km: 5,
+    max_delivery_km: 9,
     rider_stale_minutes: 5,
     late_grace_minutes: 10,
     location_retention_days: 3,
@@ -112,9 +113,9 @@ async function main() {
 
   if (!minimal) {
     const zones = [
-      { name: "EXAMPLE Zone A", minKm: "0", maxKm: "1.5", fee: 3000, earn: 2000 },
-      { name: "EXAMPLE Zone B", minKm: "1.5", maxKm: "3", fee: 5000, earn: 3500 },
-      { name: "EXAMPLE Zone C", minKm: "3", maxKm: "5", fee: 8000, earn: 5500 },
+      { name: "Summit core", minKm: "0", maxKm: "2.5", fee: 2500, earn: 1800 },
+      { name: "Summit & CMC", minKm: "2.5", maxKm: "5", fee: 4000, earn: 2800 },
+      { name: "Summit extended", minKm: "5", maxKm: "9", fee: 6500, earn: 4500 },
     ];
     for (const [i, z] of zones.entries()) {
       const exists = await db

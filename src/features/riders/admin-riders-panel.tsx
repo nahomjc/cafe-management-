@@ -77,6 +77,7 @@ export function AdminRidersPanel({
   unpaid,
   payouts,
   today,
+  riderStaleMinutes,
 }: {
   activeTab: RidersAdminTab;
   listParams: AdminListParams;
@@ -87,6 +88,7 @@ export function AdminRidersPanel({
   unpaid: UnpaidRow[];
   payouts: PayoutRow[];
   today: string;
+  riderStaleMinutes: number;
 }) {
   return (
     <>
@@ -128,7 +130,11 @@ export function AdminRidersPanel({
             ]}
           />
           <AdminListMeta total={ridersTotal} params={listParams} />
-          <RiderFleetTable rows={riderRows} bikes={bikes} />
+          <RiderFleetTable
+            rows={riderRows}
+            bikes={bikes}
+            riderStaleMinutes={riderStaleMinutes}
+          />
           <AdminPagination
             basePath="/admin/riders"
             params={listParams}

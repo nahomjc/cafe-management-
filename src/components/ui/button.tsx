@@ -2,7 +2,7 @@ import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
-import { SkeletonButtonLabel } from "@/components/ui/loading-skeletons";
+import { RingLoader } from "@/components/ui/ring-loader";
 
 const buttonVariants = cva(
   "inline-flex items-center justify-center gap-2 rounded-[var(--radius-md)] font-medium transition-[background,box-shadow,transform] duration-150 ease-out disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-5",
@@ -34,8 +34,9 @@ export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {
   asChild?: boolean;
-  /** Shows a skeleton label and disables the control (use with useTransition pending too). */
+  /** Shows a ring loader inside the button and disables the control. */
   loading?: boolean;
+  /** @deprecated Loader is a ring; prop kept for call sites — applied to the loader wrapper. */
   loadingSkeletonClassName?: string;
 }
 
@@ -52,24 +53,43 @@ export function Button({
 }: ButtonProps) {
   const Comp = asChild ? Slot : "button";
   const busy = loading && !asChild;
+  const ringSize =
+    size === "lg" || size === "pos"
+      ? "lg"
+      : size === "sm" || size === "icon"
+        ? "sm"
+        : "md";
+
   return (
     <Comp
-      className={cn(
-        buttonVariants({ variant, size }),
-        busy && "min-w-[5.5rem]",
-        className,
-      )}
+      className={cn(buttonVariants({ variant, size }), className)}
       disabled={disabled || busy}
       aria-busy={busy || undefined}
       {...props}
     >
       {busy ? (
-        <SkeletonButtonLabel
+        <span
           className={cn(
-            variant === "primary" ? "bg-on-accent/20" : "bg-surface-2/80",
+            "relative inline-flex min-h-[1em] items-center justify-center",
+            size === "icon" ? "min-w-[1em]" : "gap-2",
             loadingSkeletonClassName,
           )}
-        />
+        >
+          {children != null && children !== false ? (
+            <span className="invisible inline-flex items-center gap-2">
+              {children}
+            </span>
+          ) : null}
+          <RingLoader
+            size={ringSize}
+            className={cn(
+              children != null && children !== false ? "absolute" : undefined,
+              "opacity-90",
+              variant === "primary" && "text-on-accent",
+              variant === "destructive" && "text-white",
+            )}
+          />
+        </span>
       ) : (
         children
       )}
