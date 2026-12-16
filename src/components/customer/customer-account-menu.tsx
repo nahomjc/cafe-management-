@@ -14,8 +14,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
-
-const HIDE_ON = ["/checkout", "/track"];
+import { isCustomerChromeHidden } from "@/lib/customer-chrome";
 
 function initials(name: string) {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -30,12 +29,12 @@ export function CustomerAccountMenu({ className }: { className?: string }) {
   const router = useRouter();
   const { customer, loading, refresh, setCustomer } = useCustomerSession();
 
-  if (HIDE_ON.some((p) => pathname.startsWith(p))) {
+  if (isCustomerChromeHidden(pathname ?? "")) {
     return null;
   }
 
   if (loading) {
-    return <Skeleton className={cn("h-9 w-20 rounded-full", className)} />;
+    return <Skeleton className={cn("h-9 w-9 rounded-full", className)} />;
   }
 
   if (!customer) {
@@ -45,7 +44,7 @@ export function CustomerAccountMenu({ className }: { className?: string }) {
         size="sm"
         variant="outline"
         className={cn(
-          "rounded-full border-border/80 bg-bg/90 px-4 shadow-md backdrop-blur-sm hover:border-accent/50",
+          "h-9 rounded-full border-border/80 bg-surface-2/90 px-3.5 text-xs font-semibold shadow-sm hover:border-accent/50",
           className,
         )}
       >
@@ -62,7 +61,7 @@ export function CustomerAccountMenu({ className }: { className?: string }) {
         <button
           type="button"
           className={cn(
-            "flex size-10 items-center justify-center rounded-full border border-border/80 bg-surface-2 text-sm font-semibold text-text shadow-md transition hover:border-accent/50 hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+            "flex size-9 items-center justify-center rounded-full border border-border/80 bg-surface-2 text-xs font-semibold text-text shadow-sm transition hover:border-accent/50 hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
             className,
           )}
           aria-label="Account menu"
