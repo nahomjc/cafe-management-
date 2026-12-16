@@ -1,5 +1,4 @@
 import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { AdminTable, AdminTableCard } from "@/components/admin/admin-page";
 import {
@@ -9,16 +8,10 @@ import {
 } from "@/components/admin/list-toolbar";
 import type { AdminListParams } from "@/lib/admin/list-params";
 import { formatETB } from "@/lib/money";
-import {
-  createPartnerCourier,
-  createPartnerRider,
-  markPayoutPaidForm,
-  runCreatePayout,
-} from "@/features/partners/actions";
-import { togglePartnerActiveForm } from "@/features/partners/actions";
+import { markPayoutPaidForm, runCreatePayout } from "@/features/partners/actions";
+import { PartnersCouriersSection } from "@/features/partners/partners-couriers-section";
 import { RiderFleetTable, type RiderFleetRow } from "@/features/riders/rider-fleet-table";
 import { CreateCafeRiderDrawer } from "@/features/riders/create-cafe-rider-drawer";
-import { ImageDropzone } from "@/components/ui/image-dropzone";
 import {
   RidersAdminTabs,
   type RidersAdminTab,
@@ -155,118 +148,7 @@ export function AdminRidersPanel({
         </div>
       ) : null}
 
-      {activeTab === "partners" ? (
-        <div className="mt-6 flex flex-col gap-6">
-          <SectionIntro
-            title="Partner couriers"
-            description="Enable partners under Settings → Partner bike couriers for checkout and tier-2 dispatch."
-          />
-          <AdminTableCard>
-            <div className="border-b border-border px-4 py-4">
-              <p className="text-sm font-semibold">Add partner</p>
-              <p className="mt-0.5 text-xs text-text-muted">
-                Third-party fleet used when cafe bikers are unavailable.
-              </p>
-              <form
-                action={createPartnerCourier}
-                className="mt-4 grid gap-3 sm:grid-cols-[1fr_120px_auto] sm:items-end"
-              >
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-text-subtle">
-                    Company name
-                  </label>
-                  <Input name="name" placeholder="e.g. City Riders PLC" required />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-text-subtle">
-                    Commission %
-                  </label>
-                  <Input
-                    name="commissionPercent"
-                    placeholder="10"
-                    defaultValue="10"
-                    inputMode="decimal"
-                  />
-                </div>
-                <SubmitButton size="sm" className="sm:mb-0.5">
-                  Add partner
-                </SubmitButton>
-              </form>
-            </div>
-          </AdminTableCard>
-
-          <AdminTableCard>
-            <AdminTable>
-              <thead className="bg-surface-2/80 text-xs uppercase tracking-wide text-text-subtle">
-                <tr className="border-b border-border">
-                  <th className="px-4 py-3 text-left">Partner</th>
-                  <th className="px-4 py-3 text-left">Status</th>
-                  <th className="px-4 py-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {partners.length === 0 ? (
-                  <tr>
-                    <td colSpan={3} className="px-4 py-8 text-center text-text-muted">
-                      No partner couriers yet. Add one above.
-                    </td>
-                  </tr>
-                ) : (
-                  partners.map((p) => (
-                    <tr key={p.id} className="border-b border-border/60 align-top">
-                      <td className="px-4 py-4">
-                        <p className="font-medium">{p.name}</p>
-                        <p className="mt-0.5 text-xs text-text-muted">
-                          Commission {p.commissionPercent}%
-                        </p>
-                      </td>
-                      <td className="px-4 py-4">
-                        <Badge tone={p.isActive ? "success" : "muted"}>
-                          {p.isActive ? "Active" : "Inactive"}
-                        </Badge>
-                      </td>
-                      <td className="px-4 py-4">
-                        <div className="flex flex-col items-end gap-3">
-                          <form action={togglePartnerActiveForm}>
-                            <input type="hidden" name="partnerId" value={p.id} />
-                            <input
-                              type="hidden"
-                              name="isActive"
-                              value={p.isActive ? "false" : "true"}
-                            />
-                            <SubmitButton size="sm" variant="outline">
-                              {p.isActive ? "Deactivate" : "Activate"}
-                            </SubmitButton>
-                          </form>
-                          <form
-                            action={createPartnerRider}
-                            encType="multipart/form-data"
-                            className="flex w-full max-w-md flex-col gap-2"
-                          >
-                            <input type="hidden" name="partnerCourierId" value={p.id} />
-                            <ImageDropzone name="avatar" hint="Photo" />
-                            <div className="flex flex-wrap items-center gap-2">
-                              <Input
-                                name="name"
-                                placeholder="Partner rider name"
-                                required
-                                className="h-9 min-w-0 flex-1 text-sm"
-                              />
-                              <SubmitButton size="sm" variant="outline" className="shrink-0">
-                                Add rider
-                              </SubmitButton>
-                            </div>
-                          </form>
-                        </div>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </AdminTable>
-          </AdminTableCard>
-        </div>
-      ) : null}
+      {activeTab === "partners" ? <PartnersCouriersSection partners={partners} /> : null}
 
       {activeTab === "proofs" ? (
         <RiderDeliveryProofsPanel rows={deliveryProofs} />
