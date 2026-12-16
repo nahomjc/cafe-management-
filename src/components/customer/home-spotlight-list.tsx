@@ -25,7 +25,7 @@ function SpotlightCardImage({
         alt=""
         loading="lazy"
         decoding="async"
-        className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+        className="media-cover absolute inset-0 block object-center transition duration-300 group-hover:scale-105"
       />
     );
   }
@@ -38,7 +38,7 @@ function SpotlightCardImage({
   return (
     <div
       className={cn(
-        "flex h-full w-full items-center justify-center bg-gradient-to-br",
+        "absolute inset-0 flex items-center justify-center bg-gradient-to-br",
         gradients[hue],
       )}
     >
@@ -53,13 +53,13 @@ function SpotlightCard({ item }: { item: SpotlightMenuItem }) {
       <Link
         href={`/menu/${item.id}?from=home`}
         className={cn(
-          "group flex h-full flex-col overflow-hidden rounded-[var(--radius-lg)]",
+          "group flex flex-col overflow-hidden rounded-[var(--radius-lg)]",
           "border border-border/80 bg-gradient-to-b from-surface to-surface-2/80",
           "shadow-[0_10px_28px_rgba(0,0,0,0.35)]",
           "transition duration-200 hover:border-accent/35 hover:shadow-[0_14px_36px_rgba(245,158,11,0.18)]",
         )}
       >
-        <div className="relative aspect-[5/6] w-full overflow-hidden bg-surface-3">
+        <div className="relative aspect-[4/5] w-full shrink-0 overflow-hidden bg-surface-3 sm:aspect-square">
           <SpotlightCardImage name={item.nameEn} imageUrl={item.imageUrl} />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-bg/90 via-bg/20 to-transparent" />
           <Badge
@@ -77,11 +77,11 @@ function SpotlightCard({ item }: { item: SpotlightMenuItem }) {
             {item.kind}
           </span>
         </div>
-        <div className="flex flex-1 flex-col gap-1.5 p-3 pt-2.5">
+        <div className="flex flex-col gap-1 p-3">
           <p className="line-clamp-2 text-sm font-semibold leading-snug tracking-tight group-hover:text-accent">
             {item.nameEn}
           </p>
-          <p className="mt-auto text-base font-bold tabular-nums text-accent">
+          <p className="text-base font-bold tabular-nums text-accent">
             {formatETB(item.priceSantim)}
           </p>
         </div>
@@ -144,7 +144,7 @@ export function HomeSpotlightList({ items }: { items: SpotlightMenuItem[] }) {
           See all
         </Link>
       </div>
-      <ul className="grid min-w-0 grid-cols-2 gap-2 min-[380px]:gap-3 md:grid-cols-3 xl:grid-cols-4">
+      <ul className="grid min-w-0 grid-cols-2 items-start gap-2 min-[380px]:gap-3 md:grid-cols-3 xl:grid-cols-4">
         {visible.map((item) => (
           <SpotlightCard key={item.id} item={item} />
         ))}

@@ -4,3 +4,7 @@ export const CUSTOMER_PAGE_MIN_H =
 
 export const CUSTOMER_PAGE_BOTTOM_PAD =
   "pb-28 lg:pb-10";
+
+/** Tab bar + `CustomerActionPanel` fixed dock (taller on detail/checkout). */
+export const CUSTOMER_PAGE_ACTION_BOTTOM_PAD =
+  "pb-[calc(4.5rem+11.5rem+env(safe-area-inset-bottom,0px))] lg:pb-10";

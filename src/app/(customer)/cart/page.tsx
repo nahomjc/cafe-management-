@@ -11,7 +11,7 @@ import { CustomerActionPanel } from "@/components/customer/customer-action-panel
 import { CustomerPageColumns } from "@/components/customer/customer-page-columns";
 import { useCartStore } from "@/features/cart/store";
 import {
-  CUSTOMER_PAGE_BOTTOM_PAD,
+  CUSTOMER_PAGE_ACTION_BOTTOM_PAD,
   CUSTOMER_PAGE_MIN_H,
 } from "@/lib/customer-page-shell";
 import { cn } from "@/lib/utils";
@@ -87,7 +87,7 @@ export default function CartPage() {
   }
 
   return (
-    <div className={cn("flex flex-col", CUSTOMER_PAGE_MIN_H, CUSTOMER_PAGE_BOTTOM_PAD)}>
+    <div className={cn("flex flex-col", CUSTOMER_PAGE_MIN_H, CUSTOMER_PAGE_ACTION_BOTTOM_PAD)}>
       <CustomerHeader title="Cart" backHref="/menu" />
 
       <CustomerPageColumns

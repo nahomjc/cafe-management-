@@ -16,7 +16,7 @@ export function CustomerActionPanel({
   desktopClassName?: string;
 }) {
   const inner = (
-    <div className={cn("p-4 lg:p-5", className)}>{children}</div>
+    <div className={cn("p-3.5 pb-4 lg:p-5", className)}>{children}</div>
   );
 
   return (
@@ -27,7 +27,7 @@ export function CustomerActionPanel({
           mobileDockClassName,
         )}
       >
-        <div className="border-t border-border bg-bg-elevated/95 backdrop-blur">
+        <div className="rounded-t-[var(--radius-xl)] border border-b-0 border-border/80 bg-bg/95 shadow-[0_-16px_48px_rgba(0,0,0,0.5)] backdrop-blur-xl">
           {inner}
         </div>
       </MobileFixedDock>

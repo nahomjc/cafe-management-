@@ -77,6 +77,14 @@ video {
   height: auto;
 }
 
+/* Let object-cover fill aspect-ratio frames (global height:auto breaks h-full) */
+img.media-cover {
+  max-width: none;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 *:focus-visible {
   outline: 2px solid var(--accent-ring);
   outline-offset: 2px;
@@ -136,6 +144,22 @@ video {
     0 3px 8px rgba(0, 0, 0, 0.4);
 }
 
+@keyframes hero-kenburns {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.06);
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero-slide-img {
+    object-position: var(--hero-focal-lg, var(--hero-focal));
+    transform-origin: var(--hero-focal-lg, var(--hero-focal));
+  }
+}
+
 .track-map-marker__dest {
   display: block;
   width: 18px;
@@ -173,5 +197,10 @@ video {
     animation: none;
     opacity: 0.35;
     transform: translate(-50%, -50%) scale(1);
+  }
+
+  .motion-safe\:animate-\[hero-kenburns_18s_ease-out_forwards\] {
+    animation: none !important;
+    transform: scale(1) !important;
   }
 }

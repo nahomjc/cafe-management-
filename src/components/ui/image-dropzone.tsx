@@ -164,7 +164,7 @@ export function ImageDropzone({
               <img
                 src={displayUrl}
                 alt=""
-                className="absolute inset-0 h-full w-full object-cover opacity-90"
+                className="media-cover absolute inset-0 opacity-90"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-bg/90 via-bg/40 to-bg/20" />
             </>

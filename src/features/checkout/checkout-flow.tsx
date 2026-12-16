@@ -16,7 +16,7 @@ import { CustomerHeader } from "@/components/customer/customer-header";
 import { CustomerActionPanel } from "@/components/customer/customer-action-panel";
 import { CustomerPageColumns } from "@/components/customer/customer-page-columns";
 import {
-  CUSTOMER_PAGE_BOTTOM_PAD,
+  CUSTOMER_PAGE_ACTION_BOTTOM_PAD,
   CUSTOMER_PAGE_MIN_H,
 } from "@/lib/customer-page-shell";
 import { cn } from "@/lib/utils";
@@ -268,7 +268,7 @@ export function CheckoutFlow() {
   );
 
   return (
-    <div className={cn("flex flex-col", CUSTOMER_PAGE_MIN_H, CUSTOMER_PAGE_BOTTOM_PAD)}>
+    <div className={cn("flex flex-col", CUSTOMER_PAGE_MIN_H, CUSTOMER_PAGE_ACTION_BOTTOM_PAD)}>
       <CustomerHeader
         title={stepTitle}
         backHref="/cart"
