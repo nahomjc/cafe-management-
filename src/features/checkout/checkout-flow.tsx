@@ -30,6 +30,7 @@ import {
   CAFE_ORIGIN_LAT,
   CAFE_ORIGIN_LNG,
 } from "@/lib/geo/cafe-origin";
+import { readPortalOrderContext } from "@/lib/portal-order-context";
 
 type OrderType = "dine_in" | "takeaway" | "delivery";
 type Step = "fulfillment" | "courier" | "details";
@@ -42,6 +43,8 @@ export function CheckoutFlow() {
 
   const [step, setStep] = useState<Step>("fulfillment");
   const [type, setType] = useState<OrderType>("takeaway");
+  const [tableNumber, setTableNumber] = useState("");
+  const [fromPortal, setFromPortal] = useState(false);
   const [name, setName] = useState("");
   const [payment, setPayment] = useState<"cash" | "telebirr" | "cbe">("cash");
   const [landmark, setLandmark] = useState("");
@@ -60,6 +63,16 @@ export function CheckoutFlow() {
     cafeRidersAvailable: 0,
     riderStaleMinutes: 5,
   });
+
+  useEffect(() => {
+    const portal = readPortalOrderContext();
+    if (portal?.source === "qr_menu") {
+      setFromPortal(true);
+      setType(portal.orderType);
+      if (portal.tableNumber) setTableNumber(portal.tableNumber);
+      setStep("details");
+    }
+  }, []);
 
   useEffect(() => {
     fetch("/api/delivery/capacity")
@@ -156,6 +169,10 @@ export function CheckoutFlow() {
       type,
       customerName: orderName || "Guest",
       customerPhone: orderPhone,
+      tableNumber:
+        type === "dine_in" && tableNumber.trim()
+          ? tableNumber.trim()
+          : undefined,
       paymentIntent: payment,
       lines: lines.map((l) => ({
         menuItemId: l.menuItemId,
@@ -201,6 +218,10 @@ export function CheckoutFlow() {
 
   function goBack() {
     if (step === "details") {
+      if (fromPortal && type !== "delivery") {
+        router.push("/m");
+        return;
+      }
       setStep(type === "delivery" ? "courier" : "fulfillment");
     } else if (step === "courier") {
       setStep("fulfillment");
@@ -291,7 +312,7 @@ export function CheckoutFlow() {
     <div className={cn("flex flex-col", CUSTOMER_PAGE_MIN_H, CUSTOMER_PAGE_ACTION_BOTTOM_PAD)}>
       <CustomerHeader
         title={stepTitle}
-        backHref="/cart"
+        backHref={fromPortal ? "/m" : "/cart"}
         onBack={step === "fulfillment" ? undefined : goBack}
       />
 
@@ -354,6 +375,19 @@ export function CheckoutFlow() {
 
             {step === "details" ? (
               <>
+                {fromPortal && type === "dine_in" && tableNumber ? (
+                  <p className="rounded-[var(--radius-md)] border border-accent/25 bg-accent-soft px-3 py-2.5 text-sm lg:px-4 lg:py-3">
+                    Dine-in ·{" "}
+                    <span className="font-semibold text-accent">
+                      Table {tableNumber}
+                    </span>
+                  </p>
+                ) : null}
+                {fromPortal && type === "takeaway" ? (
+                  <p className="rounded-[var(--radius-md)] border border-border/60 bg-surface px-3 py-2.5 text-sm lg:px-4 lg:py-3">
+                    Takeaway · pick up at the counter when ready
+                  </p>
+                ) : null}
                 {customer ? (
                   <p className="rounded-[var(--radius-md)] border border-border/60 bg-surface px-3 py-2.5 text-sm lg:px-4 lg:py-3">
                     Ordering as <span className="font-semibold">{customer.name}</span>

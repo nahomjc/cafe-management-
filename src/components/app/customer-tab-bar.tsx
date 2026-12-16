@@ -21,7 +21,7 @@ const tabs = [
   { href: "/more", icon: LayoutGrid, label: "More" },
 ];
 
-const HIDE_ON = ["/checkout", "/track"];
+const HIDE_ON = ["/checkout", "/track", "/m"];
 
 function useCartCount() {
   return useSyncExternalStore(

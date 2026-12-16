@@ -26,11 +26,15 @@ export default async function MenuItemPage({ params, searchParams }: Props) {
 
   const category = menu.categories.find((c) => c.id === item.categoryId);
   const backHref =
-    from === "home"
-      ? "/"
-      : category
-        ? `/menu?category=${encodeURIComponent(category.slug)}`
-        : "/menu";
+    from === "portal"
+      ? category
+        ? `/m?category=${encodeURIComponent(category.slug)}`
+        : "/m"
+      : from === "home"
+        ? "/"
+        : category
+          ? `/menu?category=${encodeURIComponent(category.slug)}`
+          : "/menu";
 
   return (
     <MenuItemDetail
