@@ -8,7 +8,6 @@ const IntroLoader = dynamic(
 );
 
 type IntroLoaderLazyProps = {
-  brandName: string;
   tagline: string;
 };
 

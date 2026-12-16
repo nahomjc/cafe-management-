@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Script from "next/script";
 import { Coffee } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/button";
@@ -36,8 +37,11 @@ export default async function HomePage() {
 
   return (
     <>
-      <IntroLoaderLazy brandName={t("name")} tagline={t("tagline")} />
-      <div className="flex flex-col pb-6">
+      <Script id="intro-pending-flag" strategy="beforeInteractive">
+        {`(function(){try{if(!sessionStorage.getItem("barachiel-intro-played")){document.documentElement.dataset.introPending="1";}}catch(e){}})();`}
+      </Script>
+      <IntroLoaderLazy tagline={t("tagline")} />
+      <div className="flex flex-col pb-6" data-intro-page-content>
         <section className="relative mx-4 mt-4 overflow-hidden rounded-[var(--radius-xl)]">
         <div className="aspect-[4/3] w-full bg-gradient-to-br from-amber-800/40 via-[#1a1410] to-bg">
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_30%_20%,rgba(245,158,11,0.25),transparent_55%)]" />

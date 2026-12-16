@@ -1,0 +1,24 @@
+/* First paint: only the dark overlay is visible; animated pieces stay hidden until GSAP runs. */
+.glow {
+  opacity: 0;
+}
+
+.ring {
+  opacity: 0;
+}
+
+.logoWrap {
+  opacity: 0;
+  transform: scale(0.88);
+  filter: blur(14px);
+}
+
+.divider {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.tagline {
+  opacity: 0;
+  transform: translateY(10px);
+}

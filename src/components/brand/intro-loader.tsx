@@ -1,16 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
+import styles from "@/components/brand/intro-loader.module.css";
 
 const SESSION_KEY = "barachiel-intro-played";
 const SAFETY_MS = 4500;
-const LOGO_SRC = "/brand/barachiel-logo-loader.webp";
+const LOGO_1X = "/brand/barachiel-logo-loader.webp";
+const LOGO_2X = "/brand/barachiel-logo-loader-2x.webp";
 
 type IntroLoaderProps = {
-  brandName: string;
   tagline: string;
 };
 
@@ -33,21 +33,25 @@ function prepStroke(el: SVGGeometryElement) {
   gsap.set(el, {
     strokeDasharray: length,
     strokeDashoffset: length,
-    opacity: 1,
   });
   return length;
 }
 
-export function IntroLoader({ brandName, tagline }: IntroLoaderProps) {
+function clearIntroPending() {
+  document.documentElement.removeAttribute("data-intro-pending");
+}
+
+function pageContentEl(): HTMLElement | null {
+  return document.querySelector("[data-intro-page-content]");
+}
+
+export function IntroLoader({ tagline }: IntroLoaderProps) {
   const overlayRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const glowRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<SVGCircleElement>(null);
-  const steamRefs = useRef<(SVGPathElement | null)[]>([]);
   const logoWrapRef = useRef<HTMLDivElement>(null);
-  const wordmarkRef = useRef<HTMLDivElement>(null);
-  const titleRef = useRef<HTMLParagraphElement>(null);
-  const coffeeRef = useRef<HTMLParagraphElement>(null);
+  const dividerRef = useRef<HTMLHRElement>(null);
   const taglineRef = useRef<HTMLParagraphElement>(null);
 
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
@@ -56,6 +60,22 @@ export function IntroLoader({ brandName, tagline }: IntroLoaderProps) {
   const startedRef = useRef(false);
 
   const [visible, setVisible] = useState(readShouldShowIntro);
+
+  const revealPage = useCallback(() => {
+    const page = pageContentEl();
+    const chrome = document.querySelectorAll("[data-customer-chrome]");
+    const targets = [page, ...chrome].filter((n): n is Element => Boolean(n));
+    if (!targets.length) {
+      clearIntroPending();
+      return;
+    }
+    gsap.to(targets, {
+      opacity: 1,
+      duration: 0.5,
+      ease: "power2.out",
+      onComplete: clearIntroPending,
+    });
+  }, []);
 
   const finish = useCallback(() => {
     if (typeof window !== "undefined") {
@@ -71,8 +91,9 @@ export function IntroLoader({ brandName, tagline }: IntroLoaderProps) {
       clearTimeout(safetyRef.current);
       safetyRef.current = null;
     }
+    revealPage();
     setVisible(false);
-  }, []);
+  }, [revealPage]);
 
   const runIntro = useCallback(
     (reduced: boolean) => {
@@ -83,33 +104,18 @@ export function IntroLoader({ brandName, tagline }: IntroLoaderProps) {
       const panel = panelRef.current;
       const ring = ringRef.current;
       const logo = logoWrapRef.current;
-      if (!overlay || !panel || !ring || !logo) {
+      const divider = dividerRef.current;
+      const taglineEl = taglineRef.current;
+      const page = pageContentEl();
+      if (!overlay || !panel || !ring || !logo || !divider || !taglineEl) {
         finish();
         return;
       }
 
-      const steam = steamRefs.current.filter(Boolean) as SVGPathElement[];
-      steam.forEach((el) => prepStroke(el));
+      if (page) gsap.set(page, { opacity: 0 });
 
       gsap.set(overlay, { opacity: 1 });
-      gsap.set(panel, { y: 0, opacity: 1, scale: 1 });
-      gsap.set(glowRef.current, { opacity: reduced ? 0.85 : 0.55, scale: 1 });
-      gsap.set(logo, {
-        opacity: reduced ? 1 : 0,
-        scale: reduced ? 1 : 0.85,
-        filter: reduced ? "blur(0px)" : "blur(10px)",
-        transformOrigin: "50% 50%",
-      });
-      gsap.set(ring, { opacity: reduced ? 0.6 : 1 });
-      if (!reduced) {
-        prepStroke(ring);
-      }
-      gsap.set(steam, { opacity: reduced ? 0 : 0 });
-      gsap.set(wordmarkRef.current, { opacity: 0, y: reduced ? 0 : 14 });
-      gsap.set([titleRef.current, coffeeRef.current, taglineRef.current], {
-        opacity: 0,
-        y: reduced ? 0 : 12,
-      });
+      gsap.set(panel, { opacity: 1, y: 0, scale: 1 });
 
       const tl = gsap.timeline({
         defaults: { ease: "power2.out" },
@@ -118,20 +124,32 @@ export function IntroLoader({ brandName, tagline }: IntroLoaderProps) {
       timelineRef.current = tl;
 
       if (reduced) {
-        tl.to(wordmarkRef.current, { opacity: 1, duration: 0.2 }, 0);
-        tl.to([titleRef.current, coffeeRef.current], { opacity: 1, duration: 0.2 }, 0);
-        tl.to(taglineRef.current, { opacity: 1, duration: 0.2 }, 0.05);
-        tl.to({}, { duration: 0.35 });
-        tl.to(panel, { opacity: 0, duration: 0.25, ease: "power2.in" }, ">");
-        tl.to(overlay, { opacity: 0, duration: 0.25, ease: "power2.in" }, "<");
+        gsap.set(glowRef.current, { opacity: 0.75, scale: 1 });
+        gsap.set(ring, { opacity: 0.45, strokeDashoffset: 0, strokeWidth: 1.25 });
+        gsap.set(logo, { opacity: 1, scale: 1, filter: "blur(0px)" });
+        gsap.set(divider, { opacity: 1, y: 0 });
+        gsap.set(taglineEl, { opacity: 1, y: 0 });
+
+        tl.to({}, { duration: 0.45 });
+        tl.to(logo, { scale: 1.04, opacity: 0, duration: 0.28, ease: "power2.in" }, ">");
+        tl.to([divider, taglineEl], { opacity: 0, duration: 0.25, ease: "power2.in" }, "<");
+        tl.to(overlay, { opacity: 0, duration: 0.3, ease: "power2.in" }, "<0.05");
+        tl.add(revealPage, "<0.1");
         return;
       }
 
-      tl.to(ring, { strokeDashoffset: 0, duration: 0.85, ease: "power2.inOut" }, 0);
+      prepStroke(ring);
+      gsap.set(ring, { opacity: 1, strokeWidth: 2.75 });
+      gsap.set(glowRef.current, { opacity: 0, scale: 0.92 });
+      gsap.set(logo, { opacity: 0, scale: 0.88, filter: "blur(14px)", transformOrigin: "50% 50%" });
+      gsap.set(divider, { opacity: 0, y: 10 });
+      gsap.set(taglineEl, { opacity: 0, y: 10 });
+
+      tl.to(ring, { strokeDashoffset: 0, duration: 0.8, ease: "power2.inOut" }, 0);
       tl.to(
         glowRef.current,
-        { opacity: 0.9, scale: 1.08, duration: 1.1, ease: "sine.out" },
-        0.15,
+        { opacity: 0.88, scale: 1, duration: 1, ease: "sine.out" },
+        0.2,
       );
       tl.to(
         logo,
@@ -139,44 +157,38 @@ export function IntroLoader({ brandName, tagline }: IntroLoaderProps) {
           opacity: 1,
           scale: 1,
           filter: "blur(0px)",
-          duration: 0.95,
+          duration: 0.9,
           ease: "power3.out",
         },
-        0.55,
+        0.45,
+      );
+      tl.to(
+        ring,
+        { strokeWidth: 1.15, opacity: 0.5, duration: 0.45, ease: "power1.out" },
+        0.72,
       );
 
-      const animateSteam = (el: SVGPathElement, start: number) => {
-        tl.set(el, { strokeDashoffset: el.getTotalLength(), opacity: 0.9 }, start);
-        tl.to(el, { strokeDashoffset: 0, duration: 0.55, ease: "sine.out" }, start);
-        tl.to(
-          el,
-          { y: -14, opacity: 0, duration: 1.35, ease: "sine.inOut" },
-          start + 0.35,
-        );
-      };
-      if (steam[0]) animateSteam(steam[0], 1.15);
-      if (steam[1]) animateSteam(steam[1], 1.45);
-      if (steam[2]) animateSteam(steam[2], 1.75);
+      tl.to(divider, { opacity: 1, y: 0, duration: 0.45 }, 1.85);
+      tl.to(taglineEl, { opacity: 1, y: 0, duration: 0.5 }, 2.05);
 
-      tl.to(titleRef.current, { opacity: 1, y: 0, duration: 0.55 }, 2.05);
-      tl.to(coffeeRef.current, { opacity: 1, y: 0, duration: 0.5 }, 2.28);
-      tl.to(taglineRef.current, { opacity: 1, y: 0, duration: 0.5 }, 2.55);
+      tl.to(logo, { scale: 1.03, duration: 0.65, ease: "sine.inOut" }, 2.55);
 
-      tl.to({}, { duration: 0.7 }, 3);
+      tl.to({}, { duration: 0.35 }, 3.2);
 
       tl.to(
         logo,
-        { scale: 1.04, duration: 0.45, ease: "power2.inOut" },
-        3.7,
+        { scale: 1.07, opacity: 0, duration: 0.45, ease: "power2.in" },
+        3.55,
       );
       tl.to(
-        panel,
-        { y: -24, opacity: 0, duration: 0.45, ease: "power2.inOut" },
-        3.7,
+        [divider, taglineEl, panel],
+        { opacity: 0, y: -8, duration: 0.4, ease: "power2.in" },
+        3.55,
       );
-      tl.to(overlay, { opacity: 0, duration: 0.45, ease: "power2.inOut" }, 3.7);
+      tl.to(overlay, { opacity: 0, duration: 0.45, ease: "power2.inOut" }, 3.55);
+      tl.add(revealPage, 3.62);
     },
-    [finish],
+    [finish, revealPage],
   );
 
   const tryStart = useCallback(() => {
@@ -186,9 +198,11 @@ export function IntroLoader({ brandName, tagline }: IntroLoaderProps) {
 
   useEffect(() => {
     if (!visible) return;
+    document.documentElement.dataset.introPending = "1";
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
+      clearIntroPending();
       document.body.style.overflow = prev;
     };
   }, [visible]);
@@ -234,8 +248,6 @@ export function IntroLoader({ brandName, tagline }: IntroLoaderProps) {
 
   if (!visible) return null;
 
-  const displayName = brandName.toUpperCase();
-
   return (
     <div
       ref={overlayRef}
@@ -243,72 +255,46 @@ export function IntroLoader({ brandName, tagline }: IntroLoaderProps) {
       aria-hidden
     >
       <div
-        ref={glowRef}
-        className="pointer-events-none absolute h-[min(70vw,320px)] w-[min(70vw,320px)] rounded-full bg-[radial-gradient(circle,rgba(245,158,11,0.28)_0%,rgba(245,158,11,0.08)_42%,transparent_72%)] blur-2xl"
-        aria-hidden
-      />
-      <div
         ref={panelRef}
-        className="relative flex max-w-[min(92vw,360px)] flex-col items-center px-6 text-center"
+        className="relative flex flex-col items-center justify-center px-4 text-center"
       >
-        <div className="relative aspect-square w-[min(58vw,220px)] max-w-[220px]">
+        <div className="relative w-[clamp(170px,48vw,190px)] sm:w-[clamp(220px,26vw,260px)]">
+          <div
+            ref={glowRef}
+            className={`${styles.glow} pointer-events-none absolute left-1/2 top-1/2 z-0 h-[118%] w-[118%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(245,158,11,0.32)_0%,rgba(245,158,11,0.1)_38%,transparent_68%)] blur-2xl`}
+            aria-hidden
+          />
           <svg
-            className="pointer-events-none absolute inset-0 h-full w-full"
+            className="pointer-events-none absolute inset-0 z-[2] h-full w-full"
             viewBox="0 0 200 200"
             fill="none"
             aria-hidden
           >
             <circle
               ref={ringRef}
+              className={styles.ring}
               cx="100"
               cy="100"
-              r="92"
+              r="97"
               stroke="var(--accent)"
-              strokeWidth="2.25"
-              opacity={0.95}
-            />
-            <path
-              ref={(el) => {
-                steamRefs.current[0] = el;
-              }}
-              d="M 88 42 C 84 30 90 18 86 6"
-              stroke="rgba(255,255,255,0.85)"
-              strokeWidth="2.5"
+              strokeWidth={2.75}
               strokeLinecap="round"
-              fill="none"
-            />
-            <path
-              ref={(el) => {
-                steamRefs.current[1] = el;
-              }}
-              d="M 100 40 C 104 28 98 16 102 4"
-              stroke="var(--accent)"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              fill="none"
-            />
-            <path
-              ref={(el) => {
-                steamRefs.current[2] = el;
-              }}
-              d="M 112 44 C 116 32 110 20 114 8"
-              stroke="rgba(255,255,255,0.55)"
-              strokeWidth="2"
-              strokeLinecap="round"
-              fill="none"
             />
           </svg>
           <div
             ref={logoWrapRef}
-            className="relative z-[1] h-full w-full will-change-[transform,filter,opacity]"
+            className={`${styles.logoWrap} relative z-[1] aspect-[546/510] w-full will-change-[transform,filter,opacity]`}
           >
-            <Image
-              src={LOGO_SRC}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={LOGO_1X}
+              srcSet={`${LOGO_1X} 320w, ${LOGO_2X} 520w`}
+              sizes="(min-width: 640px) 260px, 190px"
               alt=""
-              width={320}
-              height={299}
-              priority
-              sizes="220px"
+              width={520}
+              height={485}
+              decoding="async"
+              fetchPriority="high"
               className="h-full w-full object-contain"
               onLoad={onLogoReady}
               onError={onLogoError}
@@ -316,21 +302,15 @@ export function IntroLoader({ brandName, tagline }: IntroLoaderProps) {
           </div>
         </div>
 
-        <div ref={wordmarkRef} className="mt-5 flex flex-col items-center gap-1">
-          <p
-            ref={titleRef}
-            className="font-[family-name:var(--font-heading)] text-[1.35rem] font-extrabold tracking-[0.28em] text-text sm:text-2xl"
-          >
-            {displayName}
-          </p>
-          <p
-            ref={coffeeRef}
-            className="text-[0.7rem] font-semibold uppercase tracking-[0.55em] text-accent sm:text-xs"
-          >
-            Coffee
-          </p>
-        </div>
-        <p ref={taglineRef} className="mt-3 max-w-[280px] text-sm leading-relaxed text-text-muted">
+        <hr
+          ref={dividerRef}
+          className={`${styles.divider} mt-6 h-px w-10 border-0 bg-accent/55 sm:mt-7 sm:w-12`}
+          aria-hidden
+        />
+        <p
+          ref={taglineRef}
+          className={`${styles.tagline} mt-4 max-w-none whitespace-nowrap text-[clamp(0.58rem,2.65vw,0.875rem)] tracking-[0.05em] text-text-muted sm:mt-5 sm:tracking-[0.04em]`}
+        >
           {tagline}
         </p>
       </div>

@@ -11,7 +11,7 @@ export default function CustomerLayout({
   return (
     <MobileAppShell>
       <TelegramMiniAppBootstrap />
-      <div className="pointer-events-none fixed inset-x-0 top-0 z-50">
+      <div data-customer-chrome className="pointer-events-none fixed inset-x-0 top-0 z-50">
         <div className="pointer-events-auto mx-auto flex max-w-[480px] justify-end px-4 pt-3">
           <CustomerAccountMenu />
         </div>

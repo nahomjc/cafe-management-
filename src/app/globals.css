@@ -66,6 +66,12 @@ body {
   min-height: 100dvh;
 }
 
+html[data-intro-pending] [data-intro-page-content],
+html[data-intro-pending] [data-customer-chrome] {
+  opacity: 0;
+  pointer-events: none;
+}
+
 *:focus-visible {
   outline: 2px solid var(--accent-ring);
   outline-offset: 2px;
