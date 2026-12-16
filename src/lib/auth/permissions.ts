@@ -1,5 +1,12 @@
 export type StaffRole = "owner" | "cashier" | "kitchen" | "rider";
 
+/** Default landing route after staff sign-in (when no callback URL). */
+export function staffHomePath(role: StaffRole): string {
+  if (role === "rider") return "/rider";
+  if (role === "kitchen") return "/admin/kitchen";
+  return "/admin";
+}
+
 export const ADMIN_ROUTE_PERMISSIONS: Record<string, StaffRole[]> = {
   "/admin": ["owner", "cashier"],
   "/admin/orders": ["owner", "cashier", "kitchen"],

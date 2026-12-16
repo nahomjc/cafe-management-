@@ -1,17 +1,17 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { SubmitButton } from "@/components/ui/submit-button";
 import { Input } from "@/components/ui/input";
 import { FormSelectField } from "@/components/ui/form-select";
 import { ImageDropzone } from "@/components/ui/image-dropzone";
 import { Badge } from "@/components/ui/badge";
+import { useConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Sheet } from "@/components/ui/sheet";
 import {
   AdminViewToggle,
@@ -83,8 +83,36 @@ export function MenuAdminPanel({
   listFooter?: ReactNode;
 }) {
   const [drawer, setDrawer] = useState<DrawerMode>({ kind: "closed" });
-  const [, startTransition] = useTransition();
+  const { confirm, dialog: confirmDialog } = useConfirmDialog();
   const itemsView = useAdminViewMode();
+
+  function confirmDeleteCategory(id: string, name: string, onDone: () => void) {
+    confirm({
+      title: `Delete category “${name}”?`,
+      description: "Items in this category must be moved or deleted first.",
+      onConfirm: async () => {
+        const fd = new FormData();
+        fd.set("id", id);
+        await deleteMenuCategory(fd);
+        onDone();
+        toast.success("Category removed");
+      },
+    });
+  }
+
+  function confirmDeleteItem(id: string, name: string, onDone: () => void) {
+    confirm({
+      title: `Delete “${name}”?`,
+      description: "This removes the item from the customer menu.",
+      onConfirm: async () => {
+        const fd = new FormData();
+        fd.set("id", id);
+        await deleteMenuItemAction(fd);
+        onDone();
+        toast.success("Item removed");
+      },
+    });
+  }
 
   function closeDrawer() {
     setDrawer({ kind: "closed" });
@@ -165,12 +193,7 @@ export function MenuAdminPanel({
                   <RowActions
                     onEdit={() => setDrawer({ kind: "category", edit: cat })}
                     onDelete={() =>
-                      startTransition(async () => {
-                        const fd = new FormData();
-                        fd.set("id", cat.id);
-                        await deleteMenuCategory(fd);
-                        toast.success("Category removed");
-                      })
+                      confirmDeleteCategory(cat.id, cat.nameEn, () => undefined)
                     }
                   />
                 </div>
@@ -208,12 +231,7 @@ export function MenuAdminPanel({
                       item={item}
                       onEdit={() => setDrawer({ kind: "item", edit: item })}
                       onDelete={() =>
-                        startTransition(async () => {
-                          const fd = new FormData();
-                          fd.set("id", item.id);
-                          await deleteMenuItemAction(fd);
-                          toast.success("Item removed");
-                        })
+                        confirmDeleteItem(item.id, item.nameEn, () => undefined)
                       }
                     />
                   ))}
@@ -228,12 +246,7 @@ export function MenuAdminPanel({
                   item={item}
                   onEdit={() => setDrawer({ kind: "item", edit: item })}
                   onDelete={() =>
-                    startTransition(async () => {
-                      const fd = new FormData();
-                      fd.set("id", item.id);
-                      await deleteMenuItemAction(fd);
-                      toast.success("Item removed");
-                    })
+                    confirmDeleteItem(item.id, item.nameEn, () => undefined)
                   }
                 />
               ))}
@@ -253,7 +266,10 @@ export function MenuAdminPanel({
           closeDrawer();
           toast.success("Saved");
         }}
+        onDeleteCategory={(id, name) => confirmDeleteCategory(id, name, closeDrawer)}
+        onDeleteItem={(id, name) => confirmDeleteItem(id, name, closeDrawer)}
       />
+      {confirmDialog}
     </AdminPage>
   );
 }
@@ -380,12 +396,16 @@ function CategoryItemDrawer({
   categories,
   onClose,
   onSaved,
+  onDeleteCategory,
+  onDeleteItem,
 }: {
   open: boolean;
   mode: DrawerMode;
   categories: MenuCategoryRow[];
   onClose: () => void;
   onSaved: () => void;
+  onDeleteCategory: (id: string, name: string) => void;
+  onDeleteItem: (id: string, name: string) => void;
 }) {
   const isCategory = mode.kind === "category";
   const isItem = mode.kind === "item";
@@ -400,6 +420,9 @@ function CategoryItemDrawer({
       ? "Edit menu item"
       : "Add menu item";
 
+  const categoryFormId = "menu-category-drawer-form";
+  const itemFormId = "menu-item-drawer-form";
+
   return (
     <Sheet
       open={open}
@@ -410,9 +433,45 @@ function CategoryItemDrawer({
           ? "Prices are in ETB. Customers see changes after a short cache refresh."
           : undefined
       }
+      footer={
+        isCategory ? (
+          <>
+            <Button type="submit" form={categoryFormId} size="sm" variant="primary">
+              Save
+            </Button>
+            {editCat ? (
+              <Button
+                type="button"
+                size="sm"
+                variant="destructive"
+                onClick={() => onDeleteCategory(editCat.id, editCat.nameEn)}
+              >
+                Delete
+              </Button>
+            ) : null}
+          </>
+        ) : isItem ? (
+          <>
+            <Button type="submit" form={itemFormId} size="sm" variant="primary">
+              Save
+            </Button>
+            {editItem ? (
+              <Button
+                type="button"
+                size="sm"
+                variant="destructive"
+                onClick={() => onDeleteItem(editItem.id, editItem.nameEn)}
+              >
+                Delete
+              </Button>
+            ) : null}
+          </>
+        ) : null
+      }
     >
       {isCategory ? (
         <form
+          id={categoryFormId}
           className="flex flex-col gap-4"
           action={async (fd) => {
             if (editCat) {
@@ -442,12 +501,12 @@ function CategoryItemDrawer({
               placeholder="auto from name"
             />
           </label>
-          <SubmitButton>Save category</SubmitButton>
         </form>
       ) : null}
 
       {isItem ? (
         <form
+          id={itemFormId}
           encType="multipart/form-data"
           className="flex flex-col gap-4"
           action={async (fd) => {
@@ -532,7 +591,6 @@ function CategoryItemDrawer({
               Available for ordering
             </label>
           ) : null}
-          <SubmitButton loadingSkeletonClassName="w-20">Save item</SubmitButton>
         </form>
       ) : null}
     </Sheet>

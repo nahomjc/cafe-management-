@@ -3,10 +3,14 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { LoginForm } from "@/features/auth/login-form";
 import { getStaffSession } from "@/lib/auth/session";
+import { staffHomePath } from "@/lib/auth/permissions";
 
-function safeCallbackUrl(raw: string | undefined): string {
-  if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return "/admin";
-  return raw;
+function resolveLoginDest(
+  raw: string | undefined,
+  role: Parameters<typeof staffHomePath>[0],
+): string {
+  if (raw && raw.startsWith("/") && !raw.startsWith("//")) return raw;
+  return staffHomePath(role);
 }
 
 export default async function LoginPage({
@@ -17,7 +21,7 @@ export default async function LoginPage({
   const staff = await getStaffSession();
   const { callbackUrl } = await searchParams;
   if (staff) {
-    redirect(safeCallbackUrl(callbackUrl));
+    redirect(resolveLoginDest(callbackUrl, staff.role));
   }
 
   const t = await getTranslations("brand");

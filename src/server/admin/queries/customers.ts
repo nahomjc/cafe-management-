@@ -1,7 +1,8 @@
 import "server-only";
 import { and, asc, desc, eq, ilike, or, sql } from "drizzle-orm";
 import { getDb } from "@/db/client";
-import { customers } from "@/db/schema/identity";
+import { customerAddresses, customers } from "@/db/schema/identity";
+import { orders } from "@/db/schema/orders";
 import type { AdminListParams } from "@/lib/admin/list-params";
 import { listOffset, parseSort } from "@/lib/admin/list-params";
 
@@ -51,4 +52,36 @@ export async function queryAdminCustomers(params: AdminListParams) {
     .offset(listOffset(params));
 
   return { rows, total };
+}
+
+export async function getAdminCustomerDetail(customerId: string) {
+  const db = getDb();
+  const [customer] = await db
+    .select()
+    .from(customers)
+    .where(eq(customers.id, customerId))
+    .limit(1);
+  if (!customer) return null;
+
+  const addresses = await db
+    .select()
+    .from(customerAddresses)
+    .where(eq(customerAddresses.customerId, customerId))
+    .orderBy(desc(customerAddresses.isDefault), asc(customerAddresses.createdAt));
+
+  const recentOrders = await db
+    .select({
+      id: orders.id,
+      orderNumber: orders.orderNumber,
+      status: orders.status,
+      type: orders.type,
+      totalSantim: orders.totalSantim,
+      createdAt: orders.createdAt,
+    })
+    .from(orders)
+    .where(eq(orders.customerId, customerId))
+    .orderBy(desc(orders.createdAt))
+    .limit(25);
+
+  return { customer, addresses, recentOrders };
 }

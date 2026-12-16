@@ -8,8 +8,9 @@ import { Button } from "@/components/ui/button";
 import { ImageDropzone } from "@/components/ui/image-dropzone";
 import { Input } from "@/components/ui/input";
 import { Sheet } from "@/components/ui/sheet";
-import { SubmitButton } from "@/components/ui/submit-button";
 import { createPartnerRider } from "@/features/partners/actions";
+
+const FORM_ID = "partner-rider-form";
 
 export function CreatePartnerRiderDrawer({
   partnerId,
@@ -43,8 +44,14 @@ export function CreatePartnerRiderDrawer({
         onOpenChange={(next) => (next ? setOpen(true) : close())}
         title="Add partner rider"
         description={`Rider under ${partnerName}. Photo helps staff recognize them at handoff.`}
+        footer={
+          <Button type="submit" form={FORM_ID} size="sm" variant="primary">
+            Save
+          </Button>
+        }
       >
         <form
+          id={FORM_ID}
           key={formKey}
           encType="multipart/form-data"
           action={async (formData) => {
@@ -67,7 +74,6 @@ export function CreatePartnerRiderDrawer({
             </label>
             <Input name="name" placeholder="Partner rider name" required className="h-10" />
           </div>
-          <SubmitButton className="w-full sm:w-auto">Add rider</SubmitButton>
         </form>
       </Sheet>
     </>

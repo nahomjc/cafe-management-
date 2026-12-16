@@ -7,13 +7,14 @@ import {
   useState,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   BellRing,
   ChevronRight,
   GripHorizontal,
-  Minus,
+  X,
   ShoppingBag,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -108,9 +109,27 @@ function useDraggableFloating(
     }
   }, []);
 
+  useEffect(() => {
+    const onWindowPointerMove = (e: PointerEvent) => {
+      const d = drag.current;
+      if (!d || d.pointerId !== e.pointerId) return;
+      const dx = e.clientX - d.startX;
+      const dy = e.clientY - d.startY;
+      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) d.moved = true;
+      persist(clampPos(d.originX + dx, d.originY + dy, width, height));
+    };
+
+    window.addEventListener("pointermove", onWindowPointerMove);
+    return () => {
+      window.removeEventListener("pointermove", onWindowPointerMove);
+    };
+  }, [height, persist, width]);
+
   const onPointerDown = useCallback(
     (e: ReactPointerEvent<HTMLElement>) => {
       if (e.button !== 0 || !pos) return;
+      e.preventDefault();
+      e.stopPropagation();
       e.currentTarget.setPointerCapture(e.pointerId);
       drag.current = {
         pointerId: e.pointerId,
@@ -124,29 +143,35 @@ function useDraggableFloating(
     [pos],
   );
 
-  const onPointerMove = useCallback(
-    (e: ReactPointerEvent<HTMLElement>) => {
-      const d = drag.current;
-      if (!d || d.pointerId !== e.pointerId) return;
-      const dx = e.clientX - d.startX;
-      const dy = e.clientY - d.startY;
-      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) d.moved = true;
-      persist(clampPos(d.originX + dx, d.originY + dy, width, height));
-    },
-    [height, persist, width],
-  );
+  const onPointerMove = useCallback((e: ReactPointerEvent<HTMLElement>) => {
+    const d = drag.current;
+    if (!d || d.pointerId !== e.pointerId) return;
+    const dx = e.clientX - d.startX;
+    const dy = e.clientY - d.startY;
+    if (Math.abs(dx) > 3 || Math.abs(dy) > 3) d.moved = true;
+    persist(clampPos(d.originX + dx, d.originY + dy, width, height));
+  }, [height, persist, width]);
 
   const onPointerUp = useCallback((e: ReactPointerEvent<HTMLElement>) => {
     const d = drag.current;
     if (d && d.pointerId === e.pointerId) {
+      const moved = d.moved;
       drag.current = null;
-      return d.moved;
+      try {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      } catch {
+        /* already released */
+      }
+      return moved;
     }
     return false;
   }, []);
 
   return { pos, onPointerDown, onPointerMove, onPointerUp };
 }
+
+/** Above admin drawers (z-50) and modal overlays so drag + clicks always work. */
+const FLOATING_ORDER_Z = "z-[300]";
 
 function playNewOrderChime() {
   try {
@@ -327,14 +352,18 @@ function FloatingOrderWidget({
     expanded,
   );
 
-  if (!pos) return null;
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
+  if (!pos || !mounted) return null;
 
   if (!expanded) {
-    return (
+    const fab = (
       <button
         type="button"
         className={cn(
-          "fixed z-[200] flex size-14 touch-none items-center justify-center rounded-full border-2 border-accent bg-accent text-on-accent shadow-[0_8px_32px_rgba(245,158,11,0.5)]",
+          "fixed flex size-14 touch-none items-center justify-center rounded-full border-2 border-accent bg-accent text-on-accent shadow-[0_8px_32px_rgba(245,158,11,0.5)]",
+          FLOATING_ORDER_Z,
           "cursor-grab active:cursor-grabbing motion-safe:animate-[new-order-badge-pulse_1.5s_ease-in-out_infinite]",
         )}
         style={{ left: pos.x, top: pos.y }}
@@ -353,9 +382,10 @@ function FloatingOrderWidget({
         </span>
       </button>
     );
+    return createPortal(fab, document.body);
   }
 
-  return (
+  const panel = (
     <PendingPanel
       orders={orders}
       flash={flash}
@@ -368,6 +398,7 @@ function FloatingOrderWidget({
       onOpen={onOpen}
     />
   );
+  return createPortal(panel, document.body);
 }
 
 function PendingPanel({
@@ -396,7 +427,8 @@ function PendingPanel({
   return (
     <aside
       className={cn(
-        "new-order-alert-panel fixed z-[200] overflow-hidden rounded-[var(--radius-xl)] border-2 border-accent/70 bg-gradient-to-b from-[#1a1608] to-bg-elevated shadow-2xl",
+        "new-order-alert-panel fixed overflow-hidden rounded-[var(--radius-xl)] border-2 border-accent/70 bg-gradient-to-b from-[#1a1608] to-bg-elevated shadow-2xl",
+        FLOATING_ORDER_Z,
         flash && "new-order-alert-panel--flash",
       )}
       style={{ left: pos.x, top: pos.y, width }}
@@ -404,7 +436,7 @@ function PendingPanel({
       aria-live="assertive"
     >
       <div
-        className="cursor-grab border-b border-accent/30 bg-accent/10 active:cursor-grabbing"
+        className="touch-none cursor-grab border-b border-accent/30 bg-accent/10 active:cursor-grabbing"
         onPointerDown={onDragStart}
         onPointerMove={onDragMove}
         onPointerUp={(e) => {
@@ -447,11 +479,11 @@ function PendingPanel({
             <button
               type="button"
               className="rounded-full p-1.5 text-text-muted transition hover:bg-surface-2 hover:text-text"
-              aria-label="Hide window"
+              aria-label="Close"
               onPointerDown={(e) => e.stopPropagation()}
               onClick={onHide}
             >
-              <Minus className="size-4" />
+              <X className="size-4" />
             </button>
           </div>
         </div>

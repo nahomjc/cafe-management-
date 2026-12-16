@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  Bike,
   ClipboardList,
   LayoutDashboard,
   LogOut,
@@ -23,12 +24,15 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { isCustomerChromeHidden } from "@/lib/customer-chrome";
 import { UserAvatar } from "@/components/profile/user-avatar";
+import { useStaffSession } from "@/features/staff/use-staff-session";
+import { canAccessAdminPath } from "@/lib/auth/permissions";
 
 export function CustomerAccountMenu({ className }: { className?: string }) {
   const pathname = usePathname();
   const router = useRouter();
   const { customer, loading, refresh, setCustomer } = useCustomerSession();
   const { data: staffAuth, isPending: staffAuthPending } = authClient.useSession();
+  const { staff: staffProfile, loading: staffProfileLoading } = useStaffSession();
   const staffUsername = staffAuth?.user?.email
     ? usernameFromStaffEmail(staffAuth.user.email)
     : null;
@@ -37,12 +41,15 @@ export function CustomerAccountMenu({ className }: { className?: string }) {
     return null;
   }
 
-  if (loading || staffAuthPending) {
+  if (loading || staffAuthPending || (staffUsername && staffProfileLoading)) {
     return <Skeleton className={cn("h-9 w-9 rounded-full", className)} />;
   }
 
   if (staffUsername) {
     const staffName = staffAuth?.user?.name?.trim() || staffUsername;
+    const role = staffProfile?.role;
+    const showAdmin = role ? canAccessAdminPath("/admin", role) : true;
+    const isRider = role === "rider";
     return (
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
@@ -60,12 +67,22 @@ export function CustomerAccountMenu({ className }: { className?: string }) {
         <DropdownMenuContent align="end" className="min-w-[12rem]">
           <p className="px-3 py-2 text-xs font-medium text-text-muted">{staffName}</p>
           <DropdownMenuSeparator />
-          <DropdownMenuItem asChild>
-            <Link href="/admin" className="flex items-center gap-2">
-              <LayoutDashboard className="size-4" />
-              Management
-            </Link>
-          </DropdownMenuItem>
+          {isRider ? (
+            <DropdownMenuItem asChild>
+              <Link href="/rider" className="flex items-center gap-2">
+                <Bike className="size-4" />
+                My dashboard
+              </Link>
+            </DropdownMenuItem>
+          ) : null}
+          {showAdmin ? (
+            <DropdownMenuItem asChild>
+              <Link href="/admin" className="flex items-center gap-2">
+                <LayoutDashboard className="size-4" />
+                Management
+              </Link>
+            </DropdownMenuItem>
+          ) : null}
           <DropdownMenuItem asChild>
             <Link href="/admin/profile" className="flex items-center gap-2">
               <UserCircle className="size-4" />

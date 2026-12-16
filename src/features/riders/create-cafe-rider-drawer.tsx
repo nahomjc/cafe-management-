@@ -33,10 +33,16 @@ export function CreateCafeRiderDrawer({ className }: { className?: string }) {
         onOpenChange={(next) => (next ? setOpen(true) : close())}
         title="Add cafe biker"
         description="Creates a cafe fleet rider. Add a photo so staff can recognize them at the counter."
+        footer={
+          <Button type="submit" form="create-cafe-rider-form" size="sm" variant="primary">
+            Save
+          </Button>
+        }
       >
         <CreateCafeRiderForm
           key={formKey}
           layout="drawer"
+          formId="create-cafe-rider-form"
           onSuccess={() => {
             close();
             router.refresh();

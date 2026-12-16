@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { requireRole } from "@/lib/auth/session";
 import { formatETB } from "@/lib/money";
 import { Badge } from "@/components/ui/badge";
@@ -55,24 +57,48 @@ export default async function AdminCustomersPage({ searchParams }: Props) {
               <th className="px-4 py-3 text-right">Orders</th>
               <th className="px-4 py-3 text-right">Spent</th>
               <th className="px-4 py-3 text-left">Status</th>
+              <th className="w-10 px-4 py-3" />
             </tr>
           </thead>
           <tbody>
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={5} className="px-4 py-8 text-center text-text-muted">
+                <td colSpan={6} className="px-4 py-8 text-center text-text-muted">
                   No customers match.
                 </td>
               </tr>
             ) : (
               rows.map((c) => (
-                <tr key={c.id} className="border-b border-border/60">
-                  <td className="px-4 py-3 font-medium">{c.name}</td>
+                <tr
+                  key={c.id}
+                  className="border-b border-border/60 transition-colors hover:bg-surface-2/20"
+                >
+                  <td className="px-4 py-3">
+                    <Link
+                      href={`/admin/customers/${c.id}`}
+                      className="font-medium text-text hover:text-accent"
+                    >
+                      {c.name}
+                    </Link>
+                  </td>
                   <td className="px-4 py-3 text-text-muted">{c.phone}</td>
                   <td className="px-4 py-3 text-right">{c.ordersCount}</td>
                   <td className="px-4 py-3 text-right">{formatETB(c.totalSpentSantim)}</td>
                   <td className="px-4 py-3">
-                    {c.isBlocked ? <Badge tone="muted">Blocked</Badge> : null}
+                    {c.isBlocked ? (
+                      <Badge tone="danger">Blocked</Badge>
+                    ) : (
+                      <Badge tone="success">Active</Badge>
+                    )}
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    <Link
+                      href={`/admin/customers/${c.id}`}
+                      className="inline-flex text-text-muted hover:text-accent"
+                      aria-label={`View ${c.name}`}
+                    >
+                      <ChevronRight className="size-5" />
+                    </Link>
                   </td>
                 </tr>
               ))

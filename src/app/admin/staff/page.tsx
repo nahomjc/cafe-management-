@@ -1,8 +1,5 @@
 import { requireRole } from "@/lib/auth/session";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { SubmitButton } from "@/components/ui/submit-button";
-import { AdminPage, AdminTable, AdminTableCard } from "@/components/admin/admin-page";
+import { AdminPage } from "@/components/admin/admin-page";
 import {
   AdminListMeta,
   AdminListToolbar,
@@ -10,12 +7,9 @@ import {
 } from "@/components/admin/list-toolbar";
 import { parseAdminListParams } from "@/lib/admin/list-params";
 import { queryAdminStaff } from "@/server/admin/queries/staff";
-import {
-  updateStaffTelegram,
-  toggleStaffActive,
-} from "@/features/staff/actions";
-import { StaffAvatarForm } from "@/features/staff/staff-avatar-form";
+import { StaffAdminSection } from "@/features/staff/staff-admin-section";
 import { publicAssetUrl } from "@/lib/storage/public-asset-url";
+import type { StaffRole } from "@/lib/auth/permissions";
 
 export const dynamic = "force-dynamic";
 
@@ -29,10 +23,21 @@ export default async function AdminStaffPage({ searchParams }: Props) {
   });
   const { rows, total } = await queryAdminStaff(params);
 
+  const staffRows = rows.map((u) => ({
+    id: u.id,
+    name: u.name,
+    username: u.username,
+    role: u.role as StaffRole,
+    isActive: u.isActive,
+    avatarUrl: publicAssetUrl(u.avatarKey),
+    phone: u.phone ?? "",
+    telegramUserId: u.telegramUserId != null ? String(u.telegramUserId) : "",
+  }));
+
   return (
     <AdminPage
       title="Staff"
-      description="Telegram IDs for group bot actions. Search and filters use the database."
+      description="Team logins, photos, and Telegram IDs for bot actions."
     >
       <AdminListToolbar
         basePath="/admin/staff"
@@ -64,69 +69,10 @@ export default async function AdminStaffPage({ searchParams }: Props) {
           },
         ]}
       />
-      <AdminListMeta total={total} params={params} />
-      <AdminTableCard>
-        <AdminTable>
-          <thead className="bg-surface-2/80 text-xs uppercase text-text-subtle">
-            <tr className="border-b border-border">
-              <th className="px-4 py-3 text-left">Staff</th>
-              <th className="px-4 py-3 text-left">Photo</th>
-              <th className="px-4 py-3 text-left">Role</th>
-              <th className="px-4 py-3 text-left">Telegram</th>
-              <th className="w-12 px-4 py-3" />
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((u) => (
-              <tr key={u.id} className="border-b border-border/60">
-                <td className="px-4 py-3">
-                  <p className="font-medium">{u.name}</p>
-                  <p className="text-xs text-text-muted">@{u.username}</p>
-                </td>
-                <td className="px-4 py-3 align-top">
-                  <StaffAvatarForm
-                    userId={u.id}
-                    name={u.name}
-                    avatarUrl={publicAssetUrl(u.avatarKey)}
-                  />
-                </td>
-                <td className="px-4 py-3">
-                  <Badge tone="muted">{u.role}</Badge>
-                </td>
-                <td className="px-4 py-3">
-                  <form action={updateStaffTelegram} className="flex flex-wrap gap-2">
-                    <input type="hidden" name="userId" value={u.id} />
-                    <Input
-                      name="telegramUserId"
-                      placeholder="Telegram user id"
-                      defaultValue={
-                        u.telegramUserId != null ? String(u.telegramUserId) : ""
-                      }
-                      className="h-8 max-w-[160px] text-xs"
-                    />
-                    <SubmitButton size="sm" variant="outline">
-                      Save
-                    </SubmitButton>
-                  </form>
-                </td>
-                <td className="px-4 py-3 text-right">
-                  <form action={toggleStaffActive}>
-                    <input type="hidden" name="userId" value={u.id} />
-                    <input
-                      type="hidden"
-                      name="isActive"
-                      value={u.isActive ? "false" : "true"}
-                    />
-                    <SubmitButton size="sm" variant="ghost">
-                      {u.isActive ? "Deactivate" : "Activate"}
-                    </SubmitButton>
-                  </form>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </AdminTable>
-      </AdminTableCard>
+      <StaffAdminSection
+        rows={staffRows}
+        listMeta={<AdminListMeta total={total} params={params} />}
+      />
       <AdminPagination basePath="/admin/staff" params={params} total={total} />
     </AdminPage>
   );

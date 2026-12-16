@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Card, CardTitle } from "@/components/ui/card";
-import { canAccessAdminPath } from "@/lib/auth/permissions";
+import { canAccessAdminPath, staffHomePath } from "@/lib/auth/permissions";
 import { requireStaffSession } from "@/lib/auth/session";
 import { AdminDashboard } from "@/features/admin/dashboard";
 
@@ -35,11 +35,15 @@ export default async function AdminSectionPage({
   const staff = await requireStaffSession();
 
   if (staff.role === "kitchen" && (section === "" || section === "dashboard")) {
-    redirect("/admin/orders");
+    redirect("/admin/kitchen");
+  }
+
+  if (staff.role === "rider" && (section === "" || section === "dashboard")) {
+    redirect("/rider");
   }
 
   if (!canAccessAdminPath(pathname, staff.role)) {
-    redirect("/admin/orders");
+    redirect(staffHomePath(staff.role));
   }
 
   if (section === "" || section === "dashboard") {

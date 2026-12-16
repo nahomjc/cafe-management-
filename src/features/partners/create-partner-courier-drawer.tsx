@@ -7,8 +7,9 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet } from "@/components/ui/sheet";
-import { SubmitButton } from "@/components/ui/submit-button";
 import { createPartnerCourier } from "@/features/partners/actions";
+
+const FORM_ID = "partner-courier-form";
 
 export function CreatePartnerCourierDrawer({ className }: { className?: string }) {
   const [open, setOpen] = useState(false);
@@ -36,8 +37,14 @@ export function CreatePartnerCourierDrawer({ className }: { className?: string }
         onOpenChange={(next) => (next ? setOpen(true) : close())}
         title="Add partner courier"
         description="Third-party fleet used when cafe bikers are unavailable. New partners start inactive until you enable them."
+        footer={
+          <Button type="submit" form={FORM_ID} size="sm" variant="primary">
+            Save
+          </Button>
+        }
       >
         <form
+          id={FORM_ID}
           key={formKey}
           action={async (formData) => {
             try {
@@ -69,7 +76,6 @@ export function CreatePartnerCourierDrawer({ className }: { className?: string }
               className="h-10"
             />
           </div>
-          <SubmitButton className="w-full sm:w-auto">Add partner</SubmitButton>
         </form>
       </Sheet>
     </>

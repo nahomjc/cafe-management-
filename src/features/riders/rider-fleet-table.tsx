@@ -1,8 +1,10 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { useConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Sheet } from "@/components/ui/sheet";
 import { AdminTable, AdminTableCard } from "@/components/admin/admin-page";
 import { RowActions } from "@/components/admin/row-actions";
@@ -45,28 +47,27 @@ export function RiderFleetTable({
   riderStaleMinutes?: number;
 }) {
   const [editId, setEditId] = useState<string | null>(null);
-  const [, startDelete] = useTransition();
+  const { confirm, dialog: confirmDialog } = useConfirmDialog();
 
   function requestDelete(row: RiderFleetRow) {
     const name = row.rider.name;
-    if (
-      !window.confirm(
-        `Delete ${name}? This cannot be undone. Riders with past deliveries must be deactivated instead.`,
-      )
-    ) {
-      return;
-    }
-    const fd = new FormData();
-    fd.set("riderId", row.rider.id);
-    startDelete(async () => {
-      try {
-        await deleteRiderAdmin(fd);
-        if (editId === row.rider.id) setEditId(null);
-        toast.success(`${name} removed`);
-      } catch (e) {
-        const msg = e instanceof Error ? e.message : "Could not delete rider";
-        toast.error(msg);
-      }
+    confirm({
+      title: `Delete ${name}?`,
+      description:
+        "This cannot be undone. Riders with past deliveries must be deactivated instead.",
+      onConfirm: async () => {
+        const fd = new FormData();
+        fd.set("riderId", row.rider.id);
+        try {
+          await deleteRiderAdmin(fd);
+          if (editId === row.rider.id) setEditId(null);
+          toast.success(`${name} removed`);
+        } catch (e) {
+          const msg = e instanceof Error ? e.message : "Could not delete rider";
+          toast.error(msg);
+          throw e;
+        }
+      },
     });
   }
 
@@ -172,6 +173,23 @@ export function RiderFleetTable({
             ? `${riderTypeLabel(selected.rider.type)} · set online status, bike, and contact`
             : undefined
         }
+        footer={
+          selected ? (
+            <>
+              <Button type="submit" form="rider-admin-edit-form" size="sm" variant="primary">
+                Save
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="destructive"
+                onClick={() => requestDelete(selected)}
+              >
+                Delete
+              </Button>
+            </>
+          ) : null
+        }
       >
         {selected ? (
           <RiderAdminEditForm
@@ -187,6 +205,7 @@ export function RiderFleetTable({
           />
         ) : null}
       </Sheet>
+      {confirmDialog}
     </>
   );
 }

@@ -11,7 +11,7 @@ import { formatETB } from "@/lib/money";
 import { markPayoutPaidForm, runCreatePayout } from "@/features/partners/actions";
 import { PartnersCouriersSection } from "@/features/partners/partners-couriers-section";
 import { RiderFleetTable, type RiderFleetRow } from "@/features/riders/rider-fleet-table";
-import { CreateCafeRiderDrawer } from "@/features/riders/create-cafe-rider-drawer";
+import { InviteCafeBikerDrawer } from "@/features/riders/invite-cafe-biker-drawer";
 import {
   RidersAdminTabs,
   type RidersAdminTab,
@@ -99,7 +99,7 @@ export function AdminRidersPanel({
         <div className="mt-6 flex flex-col gap-4">
           <SectionIntro
             title="Delivery fleet"
-            description="Cafe bikers and partner riders. Assign bikes in Settings. Presence updates from the rider app."
+            description="Invite cafe bikers here for login and the rider app. Partner riders are added under the Partners tab."
           />
           <AdminListToolbar
             basePath="/admin/riders"
@@ -132,7 +132,7 @@ export function AdminRidersPanel({
           />
           <div className="flex flex-wrap items-center justify-between gap-3">
             <AdminListMeta total={ridersTotal} params={listParams} />
-            <CreateCafeRiderDrawer />
+            <InviteCafeBikerDrawer />
           </div>
           <RiderFleetTable
             rows={riderRows}

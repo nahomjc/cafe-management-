@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { authClient } from "@/lib/auth-client";
 import { staffEmailFromUsername } from "@/lib/auth/staff-email";
+import { staffHomePath, type StaffRole } from "@/lib/auth/permissions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardTitle } from "@/components/ui/card";
@@ -21,16 +22,22 @@ export function LoginForm() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    void authClient.getSession().then(({ data }) => {
+    void (async () => {
+      const { data } = await authClient.getSession();
       const email = data?.user?.email;
       if (!email || !usernameFromStaffEmail(email)) return;
-      const next = search.get("callbackUrl") ?? "/admin";
-      if (next.startsWith("/") && !next.startsWith("//")) {
-        router.replace(next);
+      const callback = search.get("callbackUrl");
+      let dest = "/admin";
+      if (callback?.startsWith("/") && !callback.startsWith("//")) {
+        dest = callback;
       } else {
-        router.replace("/admin");
+        const res = await fetch("/api/staff/session", { cache: "no-store" });
+        const j = await res.json();
+        const role = j.data?.staff?.role as StaffRole | undefined;
+        if (role) dest = staffHomePath(role);
       }
-    });
+      router.replace(dest);
+    })();
   }, [router, search]);
 
   async function onSubmit(e: React.FormEvent) {
@@ -44,8 +51,17 @@ export function LoginForm() {
       setError(tLogin("error"));
       return;
     }
-    const next = search.get("callbackUrl") ?? "/admin";
-    router.push(next);
+    const callback = search.get("callbackUrl");
+    let dest = "/admin";
+    if (callback?.startsWith("/") && !callback.startsWith("//")) {
+      dest = callback;
+    } else {
+      const res = await fetch("/api/staff/session", { cache: "no-store" });
+      const j = await res.json();
+      const role = j.data?.staff?.role as StaffRole | undefined;
+      if (role) dest = staffHomePath(role);
+    }
+    router.push(dest);
     router.refresh();
   }
 

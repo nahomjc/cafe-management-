@@ -7,6 +7,7 @@ import { getDb } from "@/db/client";
 import { users } from "@/db/schema/identity";
 import {
   canAccessAdminPath,
+  staffHomePath,
   type StaffRole,
 } from "@/lib/auth/permissions";
 import { usernameFromStaffEmail } from "@/lib/auth/staff-email";
@@ -64,10 +65,10 @@ export async function requireRole(
 ): Promise<StaffSession> {
   const staff = await requireStaffSession();
   if (pathname && !canAccessAdminPath(pathname, staff.role)) {
-    redirect("/admin");
+    redirect(staffHomePath(staff.role));
   }
   if (!allowed.includes(staff.role)) {
-    redirect("/admin");
+    redirect(staffHomePath(staff.role));
   }
   return staff;
 }

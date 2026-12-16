@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { BrandLockup } from "@/components/brand/brand-lockup";
 import { AdminNav } from "@/components/app/admin-nav";
 import { requireStaffSession } from "@/lib/auth/session";
+import { Bike } from "lucide-react";
 import { NewOrderAlert } from "@/features/orders/new-order-alert";
 import { AdminPresenceHeartbeat } from "@/features/admin/admin-presence-heartbeat";
 import { TeamPresencePanel } from "@/features/admin/team-presence-panel";
@@ -46,6 +47,15 @@ export default async function AdminLayout({
             <p className="text-xs capitalize text-text-muted">{staff.role}</p>
             <p className="mt-1 text-[10px] text-accent">Edit profile photo</p>
           </Link>
+          {staff.role === "rider" ? (
+            <Link
+              href="/rider"
+              className="mt-2 flex items-center gap-2 rounded-[var(--radius-md)] border border-border/80 bg-surface-2/80 px-2 py-2 text-xs font-medium text-accent transition hover:bg-surface-2"
+            >
+              <Bike className="size-4 shrink-0" aria-hidden />
+              My dashboard
+            </Link>
+          ) : null}
         </div>
       </aside>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">

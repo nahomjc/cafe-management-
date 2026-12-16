@@ -1,14 +1,14 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { SubmitButton } from "@/components/ui/submit-button";
 import { Input } from "@/components/ui/input";
 import { FormSelect } from "@/components/ui/form-select";
 import { Badge } from "@/components/ui/badge";
+import { useConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Sheet } from "@/components/ui/sheet";
 import { AdminPage, AdminTable, AdminTableCard } from "@/components/admin/admin-page";
 import { RowActions } from "@/components/admin/row-actions";
@@ -44,7 +44,21 @@ export function InventoryAdminPanel({
     { open: false } | { open: true; edit?: IngredientRow }
   >({ open: false });
   const [stockId, setStockId] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const { confirm, dialog: confirmDialog } = useConfirmDialog();
+
+  function confirmDeleteIngredient(id: string, onDone: () => void) {
+    confirm({
+      title: "Delete this ingredient?",
+      description: "It will be archived and hidden from new recipes.",
+      onConfirm: async () => {
+        const fd = new FormData();
+        fd.set("id", id);
+        await deleteIngredient(fd);
+        onDone();
+        toast.success("Ingredient archived");
+      },
+    });
+  }
 
   return (
     <AdminPage
@@ -109,14 +123,7 @@ export function InventoryAdminPanel({
                   <td className="px-4 py-3 text-right">
                     <RowActions
                       onEdit={() => setDrawer({ open: true, edit: ing })}
-                      onDelete={() =>
-                        startTransition(async () => {
-                          const fd = new FormData();
-                          fd.set("id", ing.id);
-                          await deleteIngredient(fd);
-                          toast.success("Ingredient archived");
-                        })
-                      }
+                      onDelete={() => confirmDeleteIngredient(ing.id, () => undefined)}
                     />
                   </td>
                 </tr>
@@ -143,8 +150,30 @@ export function InventoryAdminPanel({
         open={drawer.open}
         onOpenChange={(o) => !o && setDrawer({ open: false })}
         title={drawer.open && drawer.edit ? "Edit ingredient" : "Add ingredient"}
+        footer={
+          <>
+            <Button type="submit" form="inventory-ingredient-form" size="sm" variant="primary">
+              Save
+            </Button>
+            {drawer.open && drawer.edit ? (
+              <Button
+                type="button"
+                size="sm"
+                variant="destructive"
+                onClick={() => {
+                  if (!drawer.open || !drawer.edit) return;
+                  const id = drawer.edit.id;
+                  confirmDeleteIngredient(id, () => setDrawer({ open: false }));
+                }}
+              >
+                Delete
+              </Button>
+            ) : null}
+          </>
+        }
       >
         <form
+          id="inventory-ingredient-form"
           className="flex flex-col gap-3"
           action={async (fd) => {
             if (drawer.open && drawer.edit) {
@@ -169,7 +198,6 @@ export function InventoryAdminPanel({
           />
           <Input name="currentStock" placeholder="Stock" defaultValue={drawer.open ? drawer.edit?.currentStock : "0"} />
           <Input name="lowStockThreshold" placeholder="Low threshold" defaultValue={drawer.open ? drawer.edit?.lowStockThreshold : "0"} />
-          <SubmitButton>Save</SubmitButton>
         </form>
       </Sheet>
 
@@ -177,9 +205,17 @@ export function InventoryAdminPanel({
         open={stockId !== null}
         onOpenChange={(o) => !o && setStockId(null)}
         title="Record stock movement"
+        footer={
+          stockId ? (
+            <Button type="submit" form="inventory-stock-form" size="sm" variant="primary">
+              Save
+            </Button>
+          ) : null
+        }
       >
         {stockId ? (
           <form
+            id="inventory-stock-form"
             className="flex flex-col gap-3"
             action={async (fd) => {
               fd.set("ingredientId", stockId);
@@ -199,10 +235,10 @@ export function InventoryAdminPanel({
             />
             <Input name="quantity" type="number" step="0.001" placeholder="Quantity" required />
             <Input name="reason" placeholder="Reason" />
-            <SubmitButton>Record</SubmitButton>
           </form>
         ) : null}
       </Sheet>
+      {confirmDialog}
     </AdminPage>
   );
 }

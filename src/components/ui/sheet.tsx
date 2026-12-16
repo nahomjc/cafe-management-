@@ -10,6 +10,7 @@ export function Sheet({
   title,
   description,
   children,
+  footer,
   className,
 }: {
   open: boolean;
@@ -17,6 +18,7 @@ export function Sheet({
   title: string;
   description?: string;
   children: React.ReactNode;
+  footer?: React.ReactNode;
   className?: string;
 }) {
   return (
@@ -47,9 +49,29 @@ export function Sheet({
               <X className="h-5 w-5" />
             </Dialog.Close>
           </div>
-          <div className="flex-1 overflow-y-auto p-5">{children}</div>
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+            <div className="min-h-0 flex-1 overflow-y-auto p-5">{children}</div>
+            {footer ? <SheetFooter>{footer}</SheetFooter> : null}
+          </div>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
+  );
+}
+
+/** Sticky drawer actions — align Save / Delete to the bottom-left. */
+export function SheetFooter({ children, className }: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        "shrink-0 border-t border-border bg-bg-elevated/95 p-4 backdrop-blur-sm",
+        className,
+      )}
+    >
+      <div className="flex flex-wrap items-center justify-start gap-2">{children}</div>
+    </div>
   );
 }

@@ -13,6 +13,7 @@ import {
 type BikeOption = { id: string; label: string };
 
 export function RiderAdminEditForm({
+  formId = "rider-admin-edit-form",
   riderId,
   presence,
   phone,
@@ -22,6 +23,7 @@ export function RiderAdminEditForm({
   avatarUrl,
   bikes,
 }: {
+  formId?: string;
   riderId: string;
   presence: string;
   phone: string | null;
@@ -62,6 +64,7 @@ export function RiderAdminEditForm({
       )}
 
       <form
+        id={formId}
         action={updateRiderAdmin}
         encType="multipart/form-data"
         className="grid gap-4 border-t border-border pt-5"
@@ -134,9 +137,6 @@ export function RiderAdminEditForm({
           />
           Active rider (can log in and receive offers)
         </label>
-        <SubmitButton className="w-full">
-          Save changes
-        </SubmitButton>
       </form>
     </div>
   );

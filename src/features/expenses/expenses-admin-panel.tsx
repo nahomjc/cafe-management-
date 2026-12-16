@@ -1,14 +1,14 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { SubmitButton } from "@/components/ui/submit-button";
 import { Input } from "@/components/ui/input";
 import { FormSelect } from "@/components/ui/form-select";
 import { FormDatePicker } from "@/components/ui/form-date-picker";
+import { useConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Sheet } from "@/components/ui/sheet";
 import { AdminPage, AdminTable, AdminTableCard } from "@/components/admin/admin-page";
 import { RowActions } from "@/components/admin/row-actions";
@@ -44,7 +44,21 @@ export function ExpensesAdminPanel({
   const [drawer, setDrawer] = useState<
     { open: false } | { open: true; edit?: ExpenseRow }
   >({ open: false });
-  const [, startTransition] = useTransition();
+  const { confirm, dialog: confirmDialog } = useConfirmDialog();
+
+  function confirmDeleteExpense(id: string, onDone: () => void) {
+    confirm({
+      title: "Delete this expense?",
+      description: "This amount will be removed from your records.",
+      onConfirm: async () => {
+        const fd = new FormData();
+        fd.set("id", id);
+        await deleteExpense(fd);
+        onDone();
+        toast.success("Expense deleted");
+      },
+    });
+  }
 
   return (
     <AdminPage
@@ -82,14 +96,7 @@ export function ExpensesAdminPanel({
                 <td className="px-4 py-3 text-right">
                   <RowActions
                     onEdit={() => setDrawer({ open: true, edit: row })}
-                    onDelete={() =>
-                      startTransition(async () => {
-                        const fd = new FormData();
-                        fd.set("id", row.id);
-                        await deleteExpense(fd);
-                        toast.success("Expense deleted");
-                      })
-                    }
+                    onDelete={() => confirmDeleteExpense(row.id, () => undefined)}
                   />
                 </td>
               </tr>
@@ -104,8 +111,29 @@ export function ExpensesAdminPanel({
         open={drawer.open}
         onOpenChange={(o) => !o && setDrawer({ open: false })}
         title={drawer.open && drawer.edit ? "Edit expense" : "Add expense"}
+        footer={
+          <>
+            <Button type="submit" form="expense-drawer-form" size="sm" variant="primary">
+              Save
+            </Button>
+            {drawer.open && drawer.edit ? (
+              <Button
+                type="button"
+                size="sm"
+                variant="destructive"
+                onClick={() => {
+                  if (!drawer.open || !drawer.edit) return;
+                  confirmDeleteExpense(drawer.edit.id, () => setDrawer({ open: false }));
+                }}
+              >
+                Delete
+              </Button>
+            ) : null}
+          </>
+        }
       >
         <form
+          id="expense-drawer-form"
           className="flex flex-col gap-3"
           action={async (fd) => {
             if (drawer.open && drawer.edit) {
@@ -145,9 +173,9 @@ export function ExpensesAdminPanel({
             required
           />
           <Input name="note" placeholder="Note" defaultValue={drawer.open ? drawer.edit?.note ?? "" : ""} />
-          <SubmitButton loadingSkeletonClassName="w-24">Save expense</SubmitButton>
         </form>
       </Sheet>
+      {confirmDialog}
     </AdminPage>
   );
 }

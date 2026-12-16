@@ -8,15 +8,18 @@ import { createCafeRider } from "@/features/riders/admin-actions";
 
 export function CreateCafeRiderForm({
   layout = "card",
+  formId,
   onSuccess,
 }: {
   layout?: "card" | "drawer";
+  formId?: string;
   onSuccess?: () => void;
 }) {
   const inDrawer = layout === "drawer";
 
   return (
     <form
+      id={formId}
       action={async (formData) => {
         try {
           await createCafeRider(formData);
@@ -56,11 +59,9 @@ export function CreateCafeRiderForm({
           </label>
           <Input name="name" placeholder="e.g. Samuel T." required className="h-10" />
         </div>
-        {inDrawer ? (
-          <SubmitButton className="w-full sm:w-auto">Add biker</SubmitButton>
-        ) : (
+        {!inDrawer ? (
           <SubmitButton className="lg:mb-0.5">Add biker</SubmitButton>
-        )}
+        ) : null}
       </div>
     </form>
   );
