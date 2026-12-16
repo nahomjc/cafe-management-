@@ -10,7 +10,6 @@ const IntroLoader = dynamic(
 type IntroLoaderLazyProps = {
   brandName: string;
   tagline: string;
-  scriptLine?: string;
 };
 
 /** Deferred GSAP intro — only imported on the customer home route. */
