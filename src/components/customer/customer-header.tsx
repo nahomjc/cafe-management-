@@ -4,10 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
-import {
-  CUSTOMER_HEADER_STICKY_TOP,
-  isCustomerChromeHidden,
-} from "@/lib/customer-chrome";
+import { customerHeaderStickyTop } from "@/lib/customer-chrome";
 
 export function CustomerHeader({
   title,
@@ -25,8 +22,8 @@ export function CustomerHeader({
   right?: React.ReactNode;
   className?: string;
 }) {
-  const pathname = usePathname();
-  const chromeHidden = isCustomerChromeHidden(pathname ?? "");
+  const pathname = usePathname() ?? "";
+  const stickyTop = customerHeaderStickyTop(pathname);
 
   const backClass =
     "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-text-muted hover:bg-surface-2 hover:text-text";
@@ -34,8 +31,8 @@ export function CustomerHeader({
   return (
     <header
       className={cn(
-        "sticky z-30 flex items-center gap-2 border-b border-border/60 bg-bg/95 px-4 py-3 backdrop-blur-md",
-        chromeHidden ? "top-0" : CUSTOMER_HEADER_STICKY_TOP,
+        "sticky z-30 flex shrink-0 items-center gap-2 border-b border-border/60 bg-bg/95 px-4 py-3 backdrop-blur-md",
+        stickyTop,
         className,
       )}
     >

@@ -10,6 +10,12 @@ export function formatETB(santim: number): string {
   return `${sign}ETB ${birr}.${rem.toString().padStart(2, "0")}`;
 }
 
+/** Wallet UI: always two decimals + “Birr” (shows 0.00 Birr when empty). */
+export function formatBirr(santim: number): string {
+  const sign = santim < 0 ? "-" : "";
+  return `${sign}${(Math.abs(santim) / 100).toFixed(2)} Birr`;
+}
+
 export function etbToSantim(etb: number): number {
   return Math.round(etb * 100);
 }

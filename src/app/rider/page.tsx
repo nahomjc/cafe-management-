@@ -82,7 +82,7 @@ export default function RiderOffersPage() {
           </Button>
         }
       />
-      <div className="flex min-w-0 flex-col gap-4 px-4">
+      <div className="flex min-w-0 flex-col gap-4 px-4 pt-3">
         {!loaded ? (
           <p className="text-center text-sm text-text-muted">Loading offers…</p>
         ) : offers.length === 0 ? (

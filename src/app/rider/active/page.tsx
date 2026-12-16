@@ -5,6 +5,7 @@ import { Bike, Camera, ImageIcon } from "lucide-react";
 import { formatETB } from "@/lib/money";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
+import Link from "next/link";
 import { toast } from "sonner";
 import { CustomerHeader } from "@/components/customer/customer-header";
 import { useRiderLocationPing } from "@/features/rider/use-rider-location";
@@ -138,7 +139,7 @@ export default function RiderActivePage() {
             description="Accept an offer on the Offers tab, then pick up from the café and complete delivery here with photos and payment proof."
           >
             <Button type="button" variant="outline" className="w-full" asChild>
-              <a href="/rider">View offers</a>
+              <Link href="/rider">View offers</Link>
             </Button>
           </RiderEmptyState>
         </div>

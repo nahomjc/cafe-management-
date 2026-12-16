@@ -2,12 +2,13 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
-import { formatETB } from "@/lib/money";
+import { formatBirr, formatETB } from "@/lib/money";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { CustomerHeader } from "@/components/customer/customer-header";
 import { Button } from "@/components/ui/button";
-import { RefreshCw, Wallet } from "lucide-react";
+import { Receipt, RefreshCw, Wallet } from "lucide-react";
+import { RiderEmptyState } from "@/features/rider/rider-empty-state";
 
 type WalletPayload = {
   riderName: string;
@@ -39,6 +40,77 @@ type WalletPayload = {
   }[];
 };
 
+const EMPTY_WALLET: WalletPayload["wallet"] = {
+  pendingSantim: 0,
+  pendingDeliveries: 0,
+  todaySantim: 0,
+  paidOutSantim: 0,
+};
+
+function WalletBalanceCard({
+  commissionPercent,
+  wallet,
+  loading,
+}: {
+  commissionPercent: number;
+  wallet: WalletPayload["wallet"];
+  loading?: boolean;
+}) {
+  const noEarningsYet =
+    wallet.pendingSantim === 0 &&
+    wallet.todaySantim === 0 &&
+    wallet.paidOutSantim === 0 &&
+    wallet.pendingDeliveries === 0;
+
+  return (
+    <Card className="min-w-0 border-accent/25 bg-gradient-to-br from-surface to-surface-2 p-5">
+      <div className="flex items-start gap-3">
+        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent-soft">
+          <Wallet className="h-5 w-5 text-accent" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-semibold uppercase tracking-wider text-text-subtle">
+            Pending payout
+          </p>
+          <p
+            className={`mt-1 text-3xl font-bold tabular-nums ${
+              loading ? "text-text-muted" : "text-accent"
+            }`}
+          >
+            {loading ? "…" : formatBirr(wallet.pendingSantim)}
+          </p>
+          {noEarningsYet && !loading ? (
+            <p className="mt-2 text-sm text-text-muted">
+              You haven&apos;t earned anything yet — complete a delivery to see Birr here.
+            </p>
+          ) : (
+            <p className="mt-1 text-xs text-text-muted">
+              {wallet.pendingDeliveries} delivered trip
+              {wallet.pendingDeliveries === 1 ? "" : "s"} · Your share{" "}
+              <span className="font-semibold text-text">{commissionPercent}%</span> of
+              delivery fee
+            </p>
+          )}
+        </div>
+      </div>
+      <div className="mt-4 grid grid-cols-2 gap-3 border-t border-border/60 pt-4 text-sm">
+        <div>
+          <p className="text-[10px] uppercase text-text-subtle">Today</p>
+          <p className="font-semibold tabular-nums text-text">
+            {loading ? "…" : formatBirr(wallet.todaySantim)}
+          </p>
+        </div>
+        <div>
+          <p className="text-[10px] uppercase text-text-subtle">Paid out</p>
+          <p className="font-semibold tabular-nums text-text">
+            {loading ? "…" : formatBirr(wallet.paidOutSantim)}
+          </p>
+        </div>
+      </div>
+    </Card>
+  );
+}
+
 export function RiderWalletScreen() {
   const [data, setData] = useState<WalletPayload | null>(null);
   const [loading, setLoading] = useState(true);
@@ -58,7 +130,7 @@ export function RiderWalletScreen() {
   }, [load]);
 
   return (
-    <div className="flex flex-col gap-4 pb-24">
+    <div className="flex min-w-0 flex-col gap-4 pb-24">
       <CustomerHeader
         title="Wallet"
         backHref="/rider"
@@ -76,54 +148,24 @@ export function RiderWalletScreen() {
         }
       />
 
-      <div className="flex flex-col gap-4 px-4">
-        {loading && !data ? (
-          <p className="text-sm text-text-muted">Loading wallet…</p>
-        ) : null}
+      <div className="flex min-w-0 flex-col gap-4 px-4 pt-3">
+        <WalletBalanceCard
+          commissionPercent={data?.commissionPercent ?? 0}
+          wallet={data?.wallet ?? EMPTY_WALLET}
+          loading={loading && !data}
+        />
+
         {data ? (
           <>
-            <Card className="border-accent/25 bg-gradient-to-br from-surface to-surface-2 p-5">
-              <div className="flex items-start gap-3">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent-soft">
-                  <Wallet className="h-5 w-5 text-accent" />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-text-subtle">
-                    Pending payout
-                  </p>
-                  <p className="mt-1 text-3xl font-bold tabular-nums text-accent">
-                    {formatETB(data.wallet.pendingSantim)}
-                  </p>
-                  <p className="mt-1 text-xs text-text-muted">
-                    {data.wallet.pendingDeliveries} delivered trip
-                    {data.wallet.pendingDeliveries === 1 ? "" : "s"} · Your share{" "}
-                    <span className="font-semibold text-text">
-                      {data.commissionPercent}%
-                    </span>{" "}
-                    of delivery fee
-                  </p>
-                </div>
-              </div>
-              <div className="mt-4 grid grid-cols-2 gap-3 border-t border-border/60 pt-4 text-sm">
-                <div>
-                  <p className="text-[10px] uppercase text-text-subtle">Today</p>
-                  <p className="font-semibold tabular-nums">
-                    {formatETB(data.wallet.todaySantim)}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-[10px] uppercase text-text-subtle">
-                    Paid out
-                  </p>
-                  <p className="font-semibold tabular-nums">
-                    {formatETB(data.wallet.paidOutSantim)}
-                  </p>
-                </div>
-              </div>
-            </Card>
-
-            <section>
+            <section className="min-w-0">
               <h2 className="mb-2 font-semibold">Recent deliveries</h2>
+              {data.trips.length === 0 ? (
+                <RiderEmptyState
+                  icon={Receipt}
+                  title="No completed deliveries yet"
+                  description="Earnings show up here after you finish a trip on the Active tab. You’ll see each order, your share of the delivery fee, and payout status."
+                />
+              ) : (
               <ul className="flex flex-col gap-3">
                 {data.trips.map((t) => (
                   <li key={t.deliveryId}>
@@ -153,6 +195,7 @@ export function RiderWalletScreen() {
                   </li>
                 ))}
               </ul>
+              )}
             </section>
 
             {data.payouts.length > 0 ? (
@@ -176,6 +219,18 @@ export function RiderWalletScreen() {
               </section>
             ) : null}
           </>
+        ) : !loading ? (
+          <p className="text-center text-sm text-text-muted">
+            Couldn&apos;t refresh trip list. Balances show{" "}
+            <span className="font-medium text-text">{formatBirr(0)}</span> until loaded.{" "}
+            <button
+              type="button"
+              className="text-accent underline-offset-2 hover:underline"
+              onClick={load}
+            >
+              Try again
+            </button>
+          </p>
         ) : null}
       </div>
     </div>

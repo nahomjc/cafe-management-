@@ -7,7 +7,7 @@ export default async function RiderProfilePage() {
   const { rider } = (await getRiderSession())!;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex min-w-0 flex-col">
       <CustomerHeader title="Profile" backHref="/rider" />
       <RiderProfileClient
         name={rider.name}

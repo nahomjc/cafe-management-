@@ -81,11 +81,19 @@ export function ProfileAvatarUpload({
   );
 
   const actions = (
-    <div className={cn(layout === "center" ? "flex flex-col items-center gap-2" : "flex flex-col gap-2 sm:flex-row sm:flex-wrap")}>
+    <div
+      className={cn(
+        "w-full min-w-0",
+        layout === "center"
+          ? "flex flex-col items-stretch gap-2"
+          : "flex flex-col gap-2 sm:flex-row sm:flex-wrap",
+      )}
+    >
       <Button
         type="button"
         variant="outline"
         size="sm"
+        className={layout === "center" ? "w-full" : undefined}
         loading={uploading}
         onClick={() => inputRef.current?.click()}
       >
@@ -94,7 +102,7 @@ export function ProfileAvatarUpload({
       <p
         className={cn(
           "text-[11px] leading-relaxed text-text-subtle",
-          layout === "center" ? "max-w-xs text-center" : "sm:max-w-md",
+          layout === "center" ? "text-center" : "sm:max-w-md",
         )}
       >
         JPEG or PNG · max 5 MB · cropped to a square automatically
@@ -113,7 +121,7 @@ export function ProfileAvatarUpload({
   }
 
   return (
-    <div className={cn("flex flex-col items-center gap-3", className)}>
+    <div className={cn("flex w-full min-w-0 flex-col items-center gap-3", className)}>
       {fileInput}
       {avatarBlock}
       {actions}
