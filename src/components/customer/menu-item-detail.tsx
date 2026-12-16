@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { CustomerHeader } from "@/components/customer/customer-header";
 import { MenuItemThumb } from "@/components/customer/menu-item-thumb";
 import { useCartStore } from "@/features/cart/store";
+import { MobileFixedDock } from "@/components/mobile/mobile-fixed-dock";
 
 export type MenuItemDetailOption = {
   id: string;
@@ -84,6 +85,7 @@ export function MenuItemDetail({
       optionIds: selectedOptions.map((o) => o.id),
       optionLabel: label,
       quantity,
+      imageUrl: item.imageUrl,
     });
     toast.success(
       quantity === 1 ? "Added to cart" : `Added ${quantity} to cart`,
@@ -97,7 +99,7 @@ export function MenuItemDetail({
   }
 
   return (
-    <div className="flex min-h-[calc(100dvh-5rem)] flex-col pb-28">
+    <div className="flex min-h-[calc(100dvh-5rem)] min-w-0 flex-col pb-32">
       <CustomerHeader
         title={item.nameEn}
         backHref={backHref}
@@ -201,31 +203,37 @@ export function MenuItemDetail({
         </div>
       </div>
 
-      <div className="fixed bottom-20 left-0 right-0 z-20 mx-auto max-w-[480px] border-t border-border bg-bg-elevated/95 p-4 backdrop-blur">
-        <p className="mb-3 flex justify-between text-sm text-text-muted">
-          <span>Line total</span>
-          <span className="font-semibold text-text">{formatETB(lineTotal)}</span>
-        </p>
-        <div className="flex gap-2">
-          <Button
-            type="button"
-            className="flex-1"
-            disabled={!item.isAvailable}
-            onClick={() => addToCart(false)}
-          >
-            Add to cart
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            className="flex-1"
-            disabled={!item.isAvailable}
-            onClick={() => addToCart(true)}
-          >
-            Add & go to cart
-          </Button>
+      <MobileFixedDock
+        className="bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))]"
+      >
+        <div className="border-t border-border bg-bg-elevated/95 p-4 backdrop-blur">
+          <p className="mb-3 flex justify-between gap-2 text-sm text-text-muted">
+            <span>Line total</span>
+            <span className="shrink-0 font-semibold text-text">
+              {formatETB(lineTotal)}
+            </span>
+          </p>
+          <div className="flex flex-col gap-2 min-[400px]:flex-row">
+            <Button
+              type="button"
+              className="min-w-0 flex-1"
+              disabled={!item.isAvailable}
+              onClick={() => addToCart(false)}
+            >
+              Add to cart
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              className="min-w-0 flex-1"
+              disabled={!item.isAvailable}
+              onClick={() => addToCart(true)}
+            >
+              Add & go to cart
+            </Button>
+          </div>
         </div>
-      </div>
+      </MobileFixedDock>
     </div>
   );
 }

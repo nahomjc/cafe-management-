@@ -41,7 +41,7 @@ export function CustomerTabBar() {
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-border/80 bg-[#0c0c0d]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg">
-      <div className="mx-auto flex max-w-[480px] justify-around px-1 py-1.5">
+      <div className="mx-auto flex w-full min-w-0 max-w-[480px] justify-between px-0.5 py-1.5 min-[380px]:justify-around min-[380px]:px-1">
         {tabs.map((tab) => {
           const active =
             tab.href === "/"
@@ -53,7 +53,7 @@ export function CustomerTabBar() {
               key={tab.href}
               href={tab.href}
               className={cn(
-                "flex min-w-[56px] flex-1 flex-col items-center gap-0.5 rounded-[var(--radius-md)] px-1 py-1.5 text-[10px] font-medium transition-colors",
+                "flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-[var(--radius-md)] px-0.5 py-1.5 text-[9px] font-medium transition-colors min-[380px]:min-w-[52px] min-[380px]:px-1 min-[380px]:text-[10px]",
                 active
                   ? "text-accent"
                   : "text-text-subtle hover:text-text-muted",

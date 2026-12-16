@@ -23,7 +23,7 @@ export function CustomerAppChrome() {
         )}
       >
         <div
-          className="pointer-events-auto mx-auto flex h-14 max-w-[480px] items-center justify-between gap-3 px-4"
+          className="pointer-events-auto mx-auto flex h-14 w-full min-w-0 max-w-[480px] items-center justify-between gap-2 px-3 min-[380px]:gap-3 min-[380px]:px-4"
           style={{ paddingTop: "max(0px, env(safe-area-inset-top))" }}
         >
           <BrandLockup className="min-w-0 flex-1" />

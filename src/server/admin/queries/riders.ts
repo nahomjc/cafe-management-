@@ -36,6 +36,7 @@ export async function queryAdminRiders(params: AdminListParams) {
       rider: riders,
       username: users.username,
       bikeLabel: bikes.label,
+      bikeIdentifier: bikes.identifier,
     })
     .from(riders)
     .leftJoin(users, eq(users.id, riders.userId))

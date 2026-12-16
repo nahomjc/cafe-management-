@@ -144,7 +144,7 @@ export function HomeSpotlightList({ items }: { items: SpotlightMenuItem[] }) {
           See all
         </Link>
       </div>
-      <ul className="grid grid-cols-2 gap-3">
+      <ul className="grid min-w-0 grid-cols-2 gap-2 min-[380px]:gap-3">
         {visible.map((item) => (
           <SpotlightCard key={item.id} item={item} />
         ))}

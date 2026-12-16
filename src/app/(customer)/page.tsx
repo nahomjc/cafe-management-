@@ -37,7 +37,7 @@ export default async function HomePage() {
   return (
     <>
       <IntroLoaderLazy brandName={t("name")} tagline={t("tagline")} />
-      <div className="flex flex-col pb-6">
+      <div className="flex min-w-0 flex-col pb-6">
         <section className="relative mx-4 mt-4 overflow-hidden rounded-[var(--radius-xl)]">
         <div className="aspect-[4/3] w-full bg-gradient-to-br from-amber-800/40 via-[#1a1410] to-bg">
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_30%_20%,rgba(245,158,11,0.25),transparent_55%)]" />

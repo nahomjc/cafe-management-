@@ -11,6 +11,7 @@ export type CartLine = {
   optionIds: string[];
   optionLabel: string;
   quantity: number;
+  imageUrl?: string | null;
   notes?: string;
 };
 
@@ -39,7 +40,11 @@ export const useCartStore = create<CartState>()(
           set({
             lines: get().lines.map((l) =>
               l.key === key
-                ? { ...l, quantity: l.quantity + line.quantity }
+                ? {
+                    ...l,
+                    quantity: l.quantity + line.quantity,
+                    imageUrl: l.imageUrl ?? line.imageUrl ?? null,
+                  }
                 : l,
             ),
           });

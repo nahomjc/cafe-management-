@@ -43,11 +43,11 @@ export function BrandLockup({ className, variant = "full" }: BrandLockupProps) {
         />
       </span>
       {variant === "full" ? (
-        <span className="flex min-w-0 flex-col gap-0.5 leading-none">
-          <span className="truncate font-[family-name:var(--font-heading)] text-[13px] font-extrabold tracking-[0.08em] text-text">
+        <span className="hidden min-w-0 flex-col gap-0.5 leading-none min-[380px]:flex">
+          <span className="truncate font-[family-name:var(--font-heading)] text-[13px] font-extrabold tracking-[0.06em] text-text sm:tracking-[0.08em]">
             BARACHIEL
           </span>
-          <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-accent">
+          <span className="truncate text-[10px] font-semibold uppercase tracking-[0.16em] text-accent sm:tracking-[0.22em]">
             Coffee
           </span>
         </span>

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Plus_Jakarta_Sans, Noto_Sans_Ethiopic } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
@@ -30,6 +30,13 @@ export const metadata: Metadata = {
   description: "Good Food · Great Coffee · Better Moments",
 };
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#0f0f10",
+};
+
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
@@ -41,7 +48,7 @@ export default async function RootLayout({
       lang={locale}
       className={`${inter.variable} ${jakarta.variable} ${ethiopic.variable} h-full`}
     >
-      <body className="min-h-full flex flex-col antialiased">
+      <body className="flex min-h-full min-w-0 flex-col antialiased overflow-x-clip">
         <NextIntlClientProvider messages={messages} locale={locale}>
           {children}
           <Toaster position="top-right" theme="dark" richColors />

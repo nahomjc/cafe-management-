@@ -12,6 +12,7 @@ import { CheckoutPinMap } from "@/components/map/checkout-pin-map";
 import { AccountGateDialog } from "@/features/customer/account-gate-dialog";
 import { useCustomerSession } from "@/features/customer/use-customer-session";
 import { CustomerHeader } from "@/components/customer/customer-header";
+import { MobileFixedDock } from "@/components/mobile/mobile-fixed-dock";
 import { appendOrderToken } from "@/lib/customer-order-tokens";
 import {
   CourierOption,
@@ -288,33 +289,35 @@ export function CheckoutFlow() {
         ) : null}
       </div>
 
-      <div className="fixed bottom-20 left-0 right-0 z-20 mx-auto max-w-[480px] border-t border-border bg-bg-elevated/95 p-4 backdrop-blur">
-        {step === "fulfillment" ? (
-          <Button className="w-full" size="lg" onClick={continueFromFulfillment}>
-            Continue
-          </Button>
-        ) : null}
-        {step === "courier" ? (
-          <Button className="w-full" size="lg" onClick={() => setStep("details")}>
-            Continue
-          </Button>
-        ) : null}
-        {step === "details" ? (
-          <Button
-            className="w-full"
-            size="lg"
-            loading={loading}
-            disabled={lines.length === 0}
-            loadingSkeletonClassName="w-28"
-            onClick={() => {
-              if (customer) void placeOrder();
-              else setAccountOpen(true);
-            }}
-          >
-            Place order
-          </Button>
-        ) : null}
-      </div>
+      <MobileFixedDock className="bottom-0">
+        <div className="border-t border-border bg-bg-elevated/95 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur">
+          {step === "fulfillment" ? (
+            <Button className="w-full" size="lg" onClick={continueFromFulfillment}>
+              Continue
+            </Button>
+          ) : null}
+          {step === "courier" ? (
+            <Button className="w-full" size="lg" onClick={() => setStep("details")}>
+              Continue
+            </Button>
+          ) : null}
+          {step === "details" ? (
+            <Button
+              className="w-full"
+              size="lg"
+              loading={loading}
+              disabled={lines.length === 0}
+              loadingSkeletonClassName="w-28"
+              onClick={() => {
+                if (customer) void placeOrder();
+                else setAccountOpen(true);
+              }}
+            >
+              Place order
+            </Button>
+          ) : null}
+        </div>
+      </MobileFixedDock>
 
       <AccountGateDialog
         open={accountOpen}

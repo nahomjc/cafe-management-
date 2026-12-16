@@ -83,6 +83,7 @@ export default function MenuPage() {
         optionIds: [],
         optionLabel: "",
         quantity: 1,
+        imageUrl: item.imageUrl ?? null,
       });
       toast.success("Added to cart");
       return;
@@ -103,6 +104,7 @@ export default function MenuPage() {
       optionIds: opts.map((o) => o.id),
       optionLabel: label,
       quantity: 1,
+      imageUrl: picker.imageUrl ?? null,
     });
     toast.success("Added to cart");
     setPicker(null);
