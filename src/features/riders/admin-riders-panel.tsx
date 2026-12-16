@@ -17,7 +17,7 @@ import {
 } from "@/features/partners/actions";
 import { togglePartnerActiveForm } from "@/features/partners/actions";
 import { RiderFleetTable, type RiderFleetRow } from "@/features/riders/rider-fleet-table";
-import { CreateCafeRiderForm } from "@/features/riders/create-cafe-rider-form";
+import { CreateCafeRiderDrawer } from "@/features/riders/create-cafe-rider-drawer";
 import { ImageDropzone } from "@/components/ui/image-dropzone";
 import {
   RidersAdminTabs,
@@ -137,8 +137,10 @@ export function AdminRidersPanel({
               },
             ]}
           />
-          <AdminListMeta total={ridersTotal} params={listParams} />
-          <CreateCafeRiderForm />
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <AdminListMeta total={ridersTotal} params={listParams} />
+            <CreateCafeRiderDrawer />
+          </div>
           <RiderFleetTable
             rows={riderRows}
             bikes={bikes}
