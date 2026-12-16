@@ -26,15 +26,23 @@ export async function POST(
 
   const form = await request.formData();
   const file = form.get("file");
+  const kind = form.get("kind") === "handoff" ? "handoff" : "payment";
   if (!(file instanceof File) || file.size === 0) {
     return jsonError("VALIDATION", "No file", 400);
   }
   const buf = Buffer.from(await file.arrayBuffer());
   const ext = file.type.includes("png") ? "png" : "jpg";
-  const key = `payment-proofs/delivery-${deliveryId}/${nanoid(12)}.${ext}`;
+  const folder =
+    kind === "handoff"
+      ? `handoff-proofs/delivery-${deliveryId}`
+      : `payment-proofs/delivery-${deliveryId}`;
+  const key = `${folder}/${nanoid(12)}.${ext}`;
   await getStorage().put(key, buf, {
     contentType: file.type || "image/jpeg",
     visibility: "private",
   });
-  return jsonOk({ proofPhotoKey: key });
+  return jsonOk({
+    proofPhotoKey: key,
+    kind,
+  });
 }

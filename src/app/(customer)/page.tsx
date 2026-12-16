@@ -1,17 +1,24 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/button";
 import { getCachedPublicMenu } from "@/server/services/menu-cache";
-import { CategoryChips } from "@/components/customer/category-chips";
+import { HomeMenuBrowse } from "@/components/customer/home-menu-browse";
 import { HomeHeroCarousel } from "@/components/customer/home-hero-carousel";
-import { HomeSpotlightList } from "@/components/customer/home-spotlight-list";
-import { buildHomeSpotlightItems } from "@/lib/menu/home-spotlight";
 import { IntroLoaderLazy } from "@/components/brand/intro-loader-lazy";
 
 export default async function HomePage() {
   const t = await getTranslations("brand");
   let categories: { id: string; nameEn: string; slug: string }[] = [];
-  let spotlight: ReturnType<typeof buildHomeSpotlightItems> = [];
+  let menuItems: {
+    id: string;
+    categoryId: string;
+    nameEn: string;
+    descriptionEn: string | null;
+    priceSantim: number;
+    isAvailable: boolean;
+    imageUrl: string | null;
+  }[] = [];
   try {
     const menu = await getCachedPublicMenu();
     categories = menu.categories.map((c) => ({
@@ -19,17 +26,15 @@ export default async function HomePage() {
       nameEn: c.nameEn,
       slug: c.slug,
     }));
-    spotlight = buildHomeSpotlightItems(
-      menu.items.map((i) => ({
-        id: i.id,
-        categoryId: i.categoryId,
-        nameEn: i.nameEn,
-        priceSantim: i.priceSantim,
-        isAvailable: i.isAvailable,
-        imageUrl: i.imageUrl ?? null,
-      })),
-      categories,
-    );
+    menuItems = menu.items.map((i) => ({
+      id: i.id,
+      categoryId: i.categoryId,
+      nameEn: i.nameEn,
+      descriptionEn: i.descriptionEn ?? null,
+      priceSantim: i.priceSantim,
+      isAvailable: i.isAvailable,
+      imageUrl: i.imageUrl ?? null,
+    }));
   } catch {
     /* DB optional at build */
   }
@@ -40,24 +45,18 @@ export default async function HomePage() {
       <div className="flex min-w-0 flex-col pb-6 lg:pb-10">
         <HomeHeroCarousel brandName={t("name")} tagline={t("tagline")} />
 
-        {categories.length > 0 ? (
-          <section className="mt-6 px-4 lg:px-0">
-            <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-text-subtle">
-              Categories
-            </p>
-            <CategoryChips categories={categories} desktopLayout="grid" />
-          </section>
-        ) : null}
+        <p className="mt-6 px-4 text-center text-sm text-text-muted lg:hidden">
+          Order for dine-in, takeaway, or bicycle delivery.
+        </p>
+        <Button asChild variant="outline" className="mx-4 mt-4 w-[calc(100%-2rem)] lg:hidden">
+          <Link href="/orders">Track your orders</Link>
+        </Button>
 
-        <section className="mt-8 px-4 lg:px-0">
-          <p className="text-center text-sm text-text-muted lg:hidden">
-            Order for dine-in, takeaway, or bicycle delivery.
-          </p>
-          <Button asChild variant="outline" className="mt-4 w-full lg:hidden">
-            <Link href="/orders">Track your orders</Link>
-          </Button>
-          <HomeSpotlightList items={spotlight} />
-        </section>
+        {menuItems.length > 0 ? (
+          <Suspense fallback={null}>
+            <HomeMenuBrowse categories={categories} items={menuItems} />
+          </Suspense>
+        ) : null}
       </div>
   </>
   );

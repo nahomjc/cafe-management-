@@ -1,5 +1,9 @@
 import { jsonError, jsonOk } from "@/lib/api/response";
 import { getCustomerSession } from "@/lib/customer-auth/session";
+import { publicAssetUrl } from "@/lib/storage/public-asset-url";
+import { getDb } from "@/db/client";
+import { customers } from "@/db/schema/identity";
+import { eq } from "drizzle-orm";
 import {
   getCustomerAddress,
   saveCustomerProfile,
@@ -11,8 +15,16 @@ export async function GET() {
     return jsonError("UNAUTHORIZED", "Sign in to view your profile.", 401);
   }
   const address = await getCustomerAddress(session.id);
+  const [row] = await getDb()
+    .select({ avatarKey: customers.avatarKey })
+    .from(customers)
+    .where(eq(customers.id, session.id))
+    .limit(1);
   return jsonOk({
-    customer: session,
+    customer: {
+      ...session,
+      avatarUrl: publicAssetUrl(row?.avatarKey),
+    },
     address,
   });
 }
@@ -45,8 +57,17 @@ export async function PATCH(request: Request) {
   }
 
   const address = await getCustomerAddress(session.id);
+  const [row] = await getDb()
+    .select({ avatarKey: customers.avatarKey })
+    .from(customers)
+    .where(eq(customers.id, session.id))
+    .limit(1);
   return jsonOk({
-    customer: { ...session, name: name.trim() },
+    customer: {
+      ...session,
+      name: name.trim(),
+      avatarUrl: publicAssetUrl(row?.avatarKey),
+    },
     address,
   });
 }

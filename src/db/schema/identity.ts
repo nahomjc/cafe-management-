@@ -29,6 +29,9 @@ export const users = pgTable(
     isActive: boolean("is_active").default(true).notNull(),
     mustChangePassword: boolean("must_change_password").default(false).notNull(),
     lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
+    /** Updated by admin/kitchen heartbeat — used for outage-aware team presence. */
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true }),
+    avatarKey: text("avatar_key"),
     ...timestamps,
   },
   (t) => [
@@ -51,6 +54,7 @@ export const customers = pgTable(
     ordersCount: integer("orders_count").default(0).notNull(),
     totalSpentSantim: integer("total_spent_santim").default(0).notNull(),
     lastOrderAt: timestamp("last_order_at", { withTimezone: true }),
+    avatarKey: text("avatar_key"),
     ...timestamps,
   },
   (t) => [uniqueIndex("customers_phone_idx").on(t.phone)],

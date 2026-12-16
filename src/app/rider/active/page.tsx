@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Camera, ImageIcon } from "lucide-react";
 import { formatETB } from "@/lib/money";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
@@ -19,11 +20,31 @@ type Active = {
   destLng: number;
   totalSantim: number;
   paymentIntent: string;
+  riderEarningSantim: number;
+  deliveryFeeSantim: number;
 };
+
+async function uploadProof(
+  deliveryId: string,
+  file: File,
+  kind: "handoff" | "payment",
+) {
+  const fd = new FormData();
+  fd.set("file", file);
+  fd.set("kind", kind);
+  const res = await fetch(`/api/rider/deliveries/${deliveryId}/proof`, {
+    method: "POST",
+    body: fd,
+  });
+  const j = await res.json();
+  if (!res.ok) throw new Error(j.error?.message ?? "Upload failed");
+  return j.data?.proofPhotoKey as string;
+}
 
 export default function RiderActivePage() {
   const [items, setItems] = useState<Active[]>([]);
-  const fileRefs = useRef<Record<string, HTMLInputElement | null>>({});
+  const handoffRefs = useRef<Record<string, HTMLInputElement | null>>({});
+  const paymentRefs = useRef<Record<string, HTMLInputElement | null>>({});
 
   const hasActive = items.some((i) =>
     ["assigned", "picked_up"].includes(i.status),
@@ -54,123 +75,167 @@ export default function RiderActivePage() {
     }
   }
 
-  async function deliverTransfer(
+  async function completeDelivery(
     deliveryId: string,
-    method: "telebirr" | "cbe",
+    method: "cash" | "telebirr" | "cbe",
+    totalSantim: number,
   ) {
-    const input = fileRefs.current[deliveryId];
-    const file = input?.files?.[0];
-    if (!file) {
-      toast.error("Upload payment screenshot first");
+    const handoffFile = handoffRefs.current[deliveryId]?.files?.[0];
+    if (!handoffFile) {
+      toast.error("Add a photo of the order at the customer");
       return;
     }
-    const fd = new FormData();
-    fd.set("file", file);
-    const up = await fetch(`/api/rider/deliveries/${deliveryId}/proof`, {
-      method: "POST",
-      body: fd,
-    });
-    const upJ = await up.json();
-    if (!up.ok) {
-      toast.error("Proof upload failed");
-      return;
+    try {
+      const handoffProofPhotoKey = await uploadProof(
+        deliveryId,
+        handoffFile,
+        "handoff",
+      );
+      let proofPhotoKey: string | undefined;
+      if (method === "telebirr" || method === "cbe") {
+        const payFile = paymentRefs.current[deliveryId]?.files?.[0];
+        if (!payFile) {
+          toast.error("Upload payment screenshot (Telebirr / CBE)");
+          return;
+        }
+        proofPhotoKey = await uploadProof(deliveryId, payFile, "payment");
+      }
+      const res = await fetch(`/api/rider/deliveries/${deliveryId}/deliver`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          method,
+          collectedAmountSantim: method === "cash" ? totalSantim : undefined,
+          handoffProofPhotoKey,
+          proofPhotoKey,
+        }),
+      });
+      const j = await res.json();
+      if (res.ok) {
+        toast.success("Delivered — earnings added to wallet");
+        load();
+      } else if (j.error?.code === "PAYMENT_PROOF_REQUIRED") {
+        toast.error("Payment screenshot required");
+      } else {
+        toast.error(j.error?.message ?? "Could not complete delivery");
+      }
+    } catch {
+      toast.error("Photo upload failed");
     }
-    const proofPhotoKey = upJ.data?.proofPhotoKey as string;
-    const res = await fetch(`/api/rider/deliveries/${deliveryId}/deliver`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ method, proofPhotoKey }),
-    });
-    const j = await res.json();
-    if (res.ok) {
-      toast.success("Delivered");
-      load();
-    } else if (j.error?.code === "PAYMENT_PROOF_REQUIRED") {
-      toast.error("Proof still required");
-    } else toast.error("Could not complete delivery");
-  }
-
-  async function deliverCash(deliveryId: string) {
-    const total = items.find((i) => i.deliveryId === deliveryId)?.totalSantim;
-    const res = await fetch(`/api/rider/deliveries/${deliveryId}/deliver`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        method: "cash",
-        collectedAmountSantim: total,
-      }),
-    });
-    if (res.ok) {
-      toast.success("Delivered");
-      load();
-    } else toast.error("Could not complete delivery");
   }
 
   if (items.length === 0) {
     return (
-      <div className="flex flex-col">
+      <div className="flex flex-col pb-24">
         <CustomerHeader title="Active" backHref="/rider" />
-        <p className="px-4 py-6 text-text-muted">No active delivery. Check Offers.</p>
+        <p className="px-4 py-6 text-text-muted">
+          No active delivery. Check Offers.
+        </p>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 pb-24">
       <CustomerHeader title="Active" backHref="/rider" />
       <p className="px-4 text-xs text-text-muted">
-        Location is shared while you have an active delivery (for customer tracking).
+        At delivery: photo of the order + payment proof (transfer). Earnings go to
+        your wallet.
       </p>
-      <div className="flex flex-col gap-4 px-4 pb-4">
-      {items.map((d) => (
-        <Card key={d.deliveryId} className="flex flex-col gap-2">
-          <CardTitle>#{d.orderNumber}</CardTitle>
-          <p className="text-sm text-text-muted">{d.landmark}</p>
-          <OrderDeliveryMapPanel
-            destLat={d.destLat}
-            destLng={d.destLng}
-            landmark={d.landmark}
-            addressLabel={d.addressLabel}
-            mapsLinkLabel="Navigate to customer"
-          />
-          <p className="text-sm">
-            {d.status} · {formatETB(d.totalSantim)} ({d.paymentIntent})
-          </p>
-          {d.status === "assigned" ? (
-            <Button onClick={() => void pickup(d.deliveryId)}>Picked up</Button>
-          ) : (
-            <div className="flex flex-col gap-2">
-              <Button onClick={() => void deliverCash(d.deliveryId)}>
-                Mark delivered (cash)
-              </Button>
-              {(d.paymentIntent === "telebirr" || d.paymentIntent === "cbe") && (
-                <>
-                  <input
-                    ref={(el) => {
-                      fileRefs.current[d.deliveryId] = el;
+      <div className="flex flex-col gap-4 px-4">
+        {items.map((d) => (
+          <Card key={d.deliveryId} className="flex flex-col gap-3 p-4">
+            <CardTitle>#{d.orderNumber}</CardTitle>
+            <p className="text-sm text-text-muted">{d.landmark}</p>
+            <OrderDeliveryMapPanel
+              destLat={d.destLat}
+              destLng={d.destLng}
+              landmark={d.landmark}
+              addressLabel={d.addressLabel}
+              mapsLinkLabel="Navigate to customer"
+            />
+            <p className="text-sm">
+              {d.status} · collect {formatETB(d.totalSantim)} (
+              {d.paymentIntent})
+            </p>
+            <p className="text-sm font-medium text-accent">
+              You earn {formatETB(d.riderEarningSantim)} (your % of{" "}
+              {formatETB(d.deliveryFeeSantim)} delivery fee)
+            </p>
+            {d.status === "assigned" ? (
+              <Button onClick={() => void pickup(d.deliveryId)}>Picked up</Button>
+            ) : (
+              <div className="flex flex-col gap-3 border-t border-border pt-3">
+                <ProofField
+                  id={`handoff-${d.deliveryId}`}
+                  label="1. Photo of order at customer"
+                  icon={Camera}
+                  inputRef={(el) => {
+                    handoffRefs.current[d.deliveryId] = el;
+                  }}
+                />
+                {d.paymentIntent === "telebirr" || d.paymentIntent === "cbe" ? (
+                  <ProofField
+                    id={`pay-${d.deliveryId}`}
+                    label={`2. ${d.paymentIntent} payment screenshot`}
+                    icon={ImageIcon}
+                    inputRef={(el) => {
+                      paymentRefs.current[d.deliveryId] = el;
                     }}
-                    type="file"
-                    accept="image/*"
-                    className="text-sm"
                   />
-                  <Button
-                    variant="outline"
-                    onClick={() =>
-                      void deliverTransfer(
-                        d.deliveryId,
-                        d.paymentIntent as "telebirr" | "cbe",
-                      )
-                    }
-                  >
-                    Deliver with {d.paymentIntent} proof
-                  </Button>
-                </>
-              )}
-            </div>
-          )}
-        </Card>
-      ))}
+                ) : null}
+                <Button
+                  onClick={() =>
+                    void completeDelivery(
+                      d.deliveryId,
+                      d.paymentIntent === "telebirr"
+                        ? "telebirr"
+                        : d.paymentIntent === "cbe"
+                          ? "cbe"
+                          : "cash",
+                      d.totalSantim,
+                    )
+                  }
+                >
+                  Complete delivery
+                </Button>
+              </div>
+            )}
+          </Card>
+        ))}
       </div>
     </div>
+  );
+}
+
+function ProofField({
+  id,
+  label,
+  icon: Icon,
+  inputRef,
+}: {
+  id: string;
+  label: string;
+  icon: typeof Camera;
+  inputRef: (el: HTMLInputElement | null) => void;
+}) {
+  return (
+    <label
+      htmlFor={id}
+      className="flex cursor-pointer flex-col gap-2 rounded-[var(--radius-md)] border border-dashed border-border-strong bg-surface-2/50 p-3"
+    >
+      <span className="flex items-center gap-2 text-xs font-semibold text-text">
+        <Icon className="h-4 w-4 text-accent" aria-hidden />
+        {label}
+      </span>
+      <input
+        id={id}
+        ref={inputRef}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        className="text-xs text-text-muted file:mr-2 file:rounded-full file:border-0 file:bg-accent file:px-3 file:py-1 file:text-xs file:font-semibold file:text-on-accent"
+      />
+    </label>
   );
 }

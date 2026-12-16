@@ -415,6 +415,7 @@ export async function riderMarkDelivered(
   input: {
     method: "cash" | "telebirr" | "cbe";
     collectedAmountSantim?: number;
+    handoffProofPhotoKey: string;
     proofPhotoKey?: string;
   },
 ): Promise<void> {
@@ -426,6 +427,26 @@ export async function riderMarkDelivered(
     .limit(1);
   if (!delivery || delivery.riderId !== riderId) throw new Error("NOT_FOUND");
   if (delivery.status !== "picked_up") throw new Error("INVALID_STATE");
+  if (!input.handoffProofPhotoKey?.trim()) {
+    throw new Error("HANDOFF_PROOF_REQUIRED");
+  }
+  if (
+    (input.method === "telebirr" || input.method === "cbe") &&
+    !input.proofPhotoKey
+  ) {
+    throw new Error("PAYMENT_PROOF_REQUIRED");
+  }
+
+  const [riderRow] = await db
+    .select()
+    .from(riders)
+    .where(eq(riders.id, riderId))
+    .limit(1);
+  const { resolveRiderCommissionPercent } = await import(
+    "@/server/services/rider-commission"
+  );
+  const commissionApplied =
+    riderRow != null ? await resolveRiderCommissionPercent(riderRow) : null;
 
   await completeDeliveryPayment(
     delivery.orderId,
@@ -441,7 +462,14 @@ export async function riderMarkDelivered(
   const now = new Date();
   await db
     .update(deliveries)
-    .set({ status: "delivered", deliveredAt: now, updatedAt: now })
+    .set({
+      status: "delivered",
+      deliveredAt: now,
+      handoffProofPhotoKey: input.handoffProofPhotoKey,
+      riderCommissionPercentApplied:
+        commissionApplied != null ? String(commissionApplied) : null,
+      updatedAt: now,
+    })
     .where(eq(deliveries.id, deliveryId));
 
   await transitionOrder(delivery.orderId, "completed", {

@@ -7,6 +7,10 @@ import { partnerCouriers, riders } from "@/db/schema/delivery";
 import { requireRole } from "@/lib/auth/session";
 import { createTraccarToken } from "@/lib/tokens";
 import {
+  avatarFromForm,
+  persistAvatarImage,
+} from "@/server/services/avatar-images";
+import {
   createRiderPayout,
   markPayoutPaid,
 } from "@/server/services/payouts";
@@ -53,14 +57,22 @@ export async function createPartnerRider(formData: FormData) {
   const partnerId = String(formData.get("partnerCourierId") ?? "");
   const name = String(formData.get("name") ?? "");
   if (!partnerId || !name) throw new Error("VALIDATION");
-  await getDb().insert(riders).values({
-    type: "partner",
-    partnerCourierId: partnerId,
-    name,
-    traccarToken: createTraccarToken(),
-    presence: "offline",
-    isActive: true,
-  });
+  const [rider] = await getDb()
+    .insert(riders)
+    .values({
+      type: "partner",
+      partnerCourierId: partnerId,
+      name,
+      traccarToken: createTraccarToken(),
+      presence: "offline",
+      isActive: true,
+    })
+    .returning();
+
+  const file = avatarFromForm(formData, "avatar");
+  if (rider && file) {
+    await persistAvatarImage("riders", rider.id, file);
+  }
   revalidatePath("/admin/riders");
 }
 

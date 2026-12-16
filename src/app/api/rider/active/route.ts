@@ -35,6 +35,8 @@ export async function GET() {
     addressLabel: r.delivery.addressLabel,
     totalSantim: r.order.totalSantim,
     paymentIntent: r.payment.intentMethod,
+    riderEarningSantim: r.delivery.riderEarningSantim,
+    deliveryFeeSantim: r.delivery.deliveryFeeSantim,
     destLat: Number(r.delivery.destLat),
     destLng: Number(r.delivery.destLng),
   });

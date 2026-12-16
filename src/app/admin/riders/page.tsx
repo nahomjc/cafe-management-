@@ -13,6 +13,8 @@ import {
 } from "@/server/services/payouts";
 import { getSetting } from "@/lib/settings/get-setting";
 import { markStaleRidersOffline } from "@/server/services/dispatch";
+import { listRiderDeliveryProofsForAdmin } from "@/server/services/rider-wallet";
+import { publicAssetUrl } from "@/lib/storage/public-asset-url";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +23,7 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 function parseTab(sp: Record<string, string | string[] | undefined>): RidersAdminTab {
   const raw = sp.tab;
   const tab = Array.isArray(raw) ? raw[0] : raw;
-  if (tab === "partners" || tab === "payouts") return tab;
+  if (tab === "partners" || tab === "payouts" || tab === "proofs") return tab;
   return "riders";
 }
 
@@ -47,6 +49,7 @@ export default async function AdminRidersPage({ searchParams }: Props) {
   await markStaleRidersOffline();
   const riderStaleMinutes = await getSetting("rider_stale_minutes");
   const { rows, total } = await queryAdminRiders(listParams);
+  const deliveryProofs = await listRiderDeliveryProofsForAdmin(40);
 
   const today = new Date().toISOString().slice(0, 10);
 
@@ -77,6 +80,11 @@ export default async function AdminRidersPage({ searchParams }: Props) {
             bikeId: r.rider.bikeId,
             isActive: r.rider.isActive,
             lastSeenAt: r.rider.lastSeenAt?.toISOString() ?? null,
+            commissionPercent:
+              r.rider.commissionPercent != null
+                ? String(r.rider.commissionPercent)
+                : null,
+            avatarUrl: publicAssetUrl(r.rider.avatarKey),
           },
           username: r.username,
           bikeLabel: r.bikeLabel,
@@ -87,6 +95,7 @@ export default async function AdminRidersPage({ searchParams }: Props) {
         payouts={payouts}
         today={today}
         riderStaleMinutes={riderStaleMinutes}
+        deliveryProofs={deliveryProofs}
       />
     </AdminPage>
   );

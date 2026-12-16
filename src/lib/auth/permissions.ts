@@ -17,6 +17,7 @@ export const ADMIN_ROUTE_PERMISSIONS: Record<string, StaffRole[]> = {
   "/admin/customers": ["owner", "cashier"],
   "/admin/notifications": ["owner", "cashier"],
   "/admin/settings": ["owner"],
+  "/admin/profile": ["owner", "cashier", "kitchen", "rider"],
 };
 
 /** Longest prefix match for nested routes. */

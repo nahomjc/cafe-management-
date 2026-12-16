@@ -10,6 +10,7 @@ import { CheckoutPinMap } from "@/components/map/checkout-pin-map";
 import { CustomerHeader } from "@/components/customer/customer-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCustomerSession } from "@/features/customer/use-customer-session";
+import { ProfileAvatarUpload } from "@/components/profile/profile-avatar-upload";
 
 import {
   CAFE_ORIGIN_LAT,
@@ -28,6 +29,7 @@ export function ProfileForm() {
   const [profileLoading, setProfileLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [locating, setLocating] = useState(false);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
 
   function useCurrentLocation() {
     if (!navigator.geolocation) {
@@ -68,6 +70,7 @@ export function ProfileForm() {
       .then((j) => {
         if (!active || !j.data) return;
         setName(j.data.customer?.name ?? customer.name);
+        setAvatarUrl(j.data.customer?.avatarUrl ?? customer.avatarUrl ?? null);
         const addr = j.data.address;
         if (addr?.landmarkNote) setLandmark(addr.landmarkNote);
         if (addr?.lat && addr?.lng) {
@@ -145,6 +148,17 @@ export function ProfileForm() {
     <div className="flex min-h-[calc(100dvh-5rem)] flex-col">
       <CustomerHeader title="Edit profile" backHref="/" />
       <form onSubmit={(e) => void onSubmit(e)} className="flex flex-col gap-5 px-4 py-5">
+        <ProfileAvatarUpload
+          name={name || customer.name}
+          avatarUrl={avatarUrl ?? customer.avatarUrl}
+          uploadUrl="/api/customer/profile/avatar"
+          onUpdated={(url) => {
+            setAvatarUrl(url);
+            if (customer) {
+              setCustomer({ ...customer, avatarUrl: url });
+            }
+          }}
+        />
         <label className="text-sm">
           <span className="text-text-muted">Display name</span>
           <Input

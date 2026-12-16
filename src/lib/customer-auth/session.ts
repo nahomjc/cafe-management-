@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { getDb } from "@/db/client";
 import { customers } from "@/db/schema/identity";
 import { eq } from "drizzle-orm";
+import { publicAssetUrl } from "@/lib/storage/public-asset-url";
 
 const COOKIE_NAME = "barachiel_customer_session";
 const MAX_AGE_SEC = 60 * 60 * 24 * 90;
@@ -66,6 +67,7 @@ export async function getCustomerSession(): Promise<{
   id: string;
   name: string;
   phone: string;
+  avatarUrl: string | null;
 } | null> {
   const jar = await cookies();
   const raw = jar.get(COOKIE_NAME)?.value;
@@ -77,11 +79,17 @@ export async function getCustomerSession(): Promise<{
       id: customers.id,
       name: customers.name,
       phone: customers.phone,
+      avatarKey: customers.avatarKey,
       isBlocked: customers.isBlocked,
     })
     .from(customers)
     .where(eq(customers.id, customerId))
     .limit(1);
   if (!row || row.isBlocked) return null;
-  return { id: row.id, name: row.name, phone: row.phone };
+  return {
+    id: row.id,
+    name: row.name,
+    phone: row.phone,
+    avatarUrl: publicAssetUrl(row.avatarKey),
+  };
 }

@@ -9,6 +9,7 @@ import { RowActions } from "@/components/admin/row-actions";
 import { deleteRiderAdmin } from "@/features/riders/admin-actions";
 import { RiderPresenceBadge } from "@/features/riders/rider-presence-badge";
 import { RiderAdminEditForm } from "@/features/riders/rider-admin-edit-form";
+import { UserAvatar } from "@/components/profile/user-avatar";
 
 export type RiderFleetRow = {
   rider: {
@@ -20,6 +21,8 @@ export type RiderFleetRow = {
     bikeId: string | null;
     isActive: boolean;
     lastSeenAt: string | null;
+    commissionPercent: string | null;
+    avatarUrl: string | null;
   };
   username: string | null;
   bikeLabel: string | null;
@@ -99,7 +102,14 @@ export function RiderFleetTable({
                   className="border-b border-border/60 transition-colors hover:bg-surface-2/30"
                 >
                   <td className="px-4 py-3">
-                    <p className="font-medium">{r.rider.name}</p>
+                    <div className="flex items-center gap-3">
+                      <UserAvatar
+                        name={r.rider.name}
+                        imageUrl={r.rider.avatarUrl}
+                        size="sm"
+                      />
+                      <p className="font-medium">{r.rider.name}</p>
+                    </div>
                     <p className="text-xs text-text-muted">
                       {riderTypeLabel(r.rider.type)}
                       {r.rider.phone ? ` · ${r.rider.phone}` : ""}
@@ -171,6 +181,8 @@ export function RiderFleetTable({
             phone={selected.rider.phone}
             bikeId={selected.rider.bikeId}
             isActive={selected.rider.isActive}
+            commissionPercent={selected.rider.commissionPercent}
+            avatarUrl={selected.rider.avatarUrl}
             bikes={bikes}
           />
         ) : null}

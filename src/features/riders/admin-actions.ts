@@ -6,6 +6,16 @@ import { getDb } from "@/db/client";
 import { deliveries, riders } from "@/db/schema/delivery";
 import { requireRole } from "@/lib/auth/session";
 import { setRiderPresence } from "@/server/services/dispatch";
+import {
+  avatarFromForm,
+  persistAvatarImage,
+} from "@/server/services/avatar-images";
+import { createTraccarToken } from "@/lib/tokens";
+
+async function maybeUploadRiderAvatar(riderId: string, formData: FormData) {
+  const file = avatarFromForm(formData, "avatar");
+  if (file) await persistAvatarImage("riders", riderId, file);
+}
 
 export async function updateRiderAdmin(formData: FormData) {
   await requireRole(["owner", "cashier"], "/admin/riders");
@@ -17,6 +27,9 @@ export async function updateRiderAdmin(formData: FormData) {
   const bikeIdRaw = String(formData.get("bikeId") ?? "").trim();
   const bikeId = bikeIdRaw.length > 0 ? bikeIdRaw : null;
   const isActive = formData.get("isActive") === "on";
+  const commissionRaw = String(formData.get("commissionPercent") ?? "").trim();
+  const commissionPercent =
+    commissionRaw.length > 0 ? commissionRaw : null;
 
   if (!riderId) throw new Error("VALIDATION");
   if (presence !== "offline" && presence !== "available" && presence !== "on_delivery") {
@@ -48,9 +61,47 @@ export async function updateRiderAdmin(formData: FormData) {
       phone,
       bikeId,
       isActive,
+      commissionPercent,
       updatedAt: new Date(),
     })
     .where(eq(riders.id, riderId));
+
+  try {
+    await maybeUploadRiderAvatar(riderId, formData);
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : "UPLOAD_FAILED";
+    if (msg === "INVALID_IMAGE_TYPE") throw new Error("INVALID_IMAGE_TYPE");
+    if (msg === "IMAGE_TOO_LARGE") throw new Error("IMAGE_TOO_LARGE");
+  }
+
+  revalidatePath("/admin/riders");
+}
+
+export async function createCafeRider(formData: FormData) {
+  await requireRole(["owner", "cashier"], "/admin/riders");
+  const name = String(formData.get("name") ?? "").trim();
+  if (!name) throw new Error("VALIDATION");
+
+  const [rider] = await getDb()
+    .insert(riders)
+    .values({
+      type: "cafe_bike",
+      name,
+      traccarToken: createTraccarToken(),
+      presence: "offline",
+      isActive: true,
+    })
+    .returning();
+
+  if (rider) {
+    try {
+      await maybeUploadRiderAvatar(rider.id, formData);
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "UPLOAD_FAILED";
+      if (msg === "INVALID_IMAGE_TYPE") throw new Error("INVALID_IMAGE_TYPE");
+      if (msg === "IMAGE_TOO_LARGE") throw new Error("IMAGE_TOO_LARGE");
+    }
+  }
 
   revalidatePath("/admin/riders");
 }

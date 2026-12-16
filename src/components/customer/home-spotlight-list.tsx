@@ -90,7 +90,15 @@ function SpotlightCard({ item }: { item: SpotlightMenuItem }) {
   );
 }
 
-export function HomeSpotlightList({ items }: { items: SpotlightMenuItem[] }) {
+export function HomeSpotlightList({
+  items,
+  searchQuery = "",
+  filtersActive = false,
+}: {
+  items: SpotlightMenuItem[];
+  searchQuery?: string;
+  filtersActive?: boolean;
+}) {
   const [visibleCount, setVisibleCount] = useState(() =>
     Math.min(BATCH_SIZE, items.length),
   );
@@ -131,14 +139,22 @@ export function HomeSpotlightList({ items }: { items: SpotlightMenuItem[] }) {
       <div className="mb-4 flex items-end justify-between gap-2">
         <div>
           <h2 className="font-[family-name:var(--font-heading)] text-lg font-semibold tracking-tight">
-            Drinks &amp; food
+            {filtersActive ? "Search results" : "Drinks & food"}
           </h2>
           <p className="text-xs text-text-muted">
-            Scroll for more — {items.length} items on the menu
+            {filtersActive
+              ? searchQuery.trim()
+                ? `Matches for “${searchQuery.trim()}”`
+                : `${items.length} filtered items`
+              : `Scroll for more — ${items.length} items on the menu`}
           </p>
         </div>
         <Link
-          href="/menu"
+          href={
+            filtersActive && searchQuery.trim()
+              ? `/menu?q=${encodeURIComponent(searchQuery.trim())}`
+              : "/menu"
+          }
           className="shrink-0 rounded-full border border-border bg-surface-2 px-3 py-1 text-xs font-medium text-accent transition hover:border-accent/50"
         >
           See all

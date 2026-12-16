@@ -26,21 +26,31 @@ export type CategoryChip = {
   slug: string;
 };
 
-function categoryHref(baseHref: string, slug?: string) {
-  if (!slug) return baseHref;
-  return `${baseHref}?category=${encodeURIComponent(slug)}`;
+function categoryHref(
+  baseHref: string,
+  slug?: string,
+  linkSearch?: URLSearchParams,
+) {
+  const q = new URLSearchParams(linkSearch?.toString() ?? "");
+  if (slug) q.set("category", slug);
+  else q.delete("category");
+  const s = q.toString();
+  return s ? `${baseHref}?${s}` : baseHref;
 }
 
 export function CategoryChips({
   categories,
   activeSlug,
   baseHref = "/menu",
+  /** Keeps q, sort, stock when switching category (shareable URLs). */
+  linkSearch,
   /** Menu page: vertical list on desktop. Home: card grid on desktop. */
   desktopLayout = "grid",
 }: {
   categories: CategoryChip[];
   activeSlug?: string | null;
   baseHref?: string;
+  linkSearch?: URLSearchParams;
   desktopLayout?: "grid" | "sidebar";
 }) {
   const allActive = !activeSlug;
@@ -74,7 +84,7 @@ export function CategoryChips({
     <>
       {/* Mobile: horizontal strip */}
       <div className="flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] lg:hidden [&::-webkit-scrollbar]:hidden">
-        <Link href={baseHref} className={linkClass(allActive, "mobile")}>
+        <Link href={categoryHref(baseHref, undefined, linkSearch)} className={linkClass(allActive, "mobile")}>
           <Coffee className="h-5 w-5" />
           All
         </Link>
@@ -84,7 +94,7 @@ export function CategoryChips({
           return (
             <Link
               key={c.id}
-              href={categoryHref(baseHref, c.slug)}
+              href={categoryHref(baseHref, c.slug, linkSearch)}
               className={linkClass(active, "mobile")}
             >
               <Icon className="h-5 w-5" />
@@ -97,7 +107,7 @@ export function CategoryChips({
       {/* Desktop: grid cards (home) */}
       {desktopLayout === "grid" ? (
         <div className="hidden lg:grid lg:grid-cols-3 lg:gap-3 xl:grid-cols-4 2xl:grid-cols-5">
-          <Link href={baseHref} className={linkClass(allActive, "desktop-grid")}>
+          <Link href={categoryHref(baseHref, undefined, linkSearch)} className={linkClass(allActive, "desktop-grid")}>
             <span className={iconWrapClass(allActive, "desktop")}>
               <LayoutGrid className="size-5" strokeWidth={2} />
             </span>
@@ -114,7 +124,7 @@ export function CategoryChips({
             return (
               <Link
                 key={c.id}
-                href={categoryHref(baseHref, c.slug)}
+                href={categoryHref(baseHref, c.slug, linkSearch)}
                 className={linkClass(active, "desktop-grid")}
               >
                 <span className={iconWrapClass(active, "desktop")}>
@@ -139,7 +149,7 @@ export function CategoryChips({
           aria-label="Menu categories"
         >
           <Link
-            href={baseHref}
+            href={categoryHref(baseHref, undefined, linkSearch)}
             className={linkClass(allActive, "desktop-sidebar")}
           >
             <span className={iconWrapClass(allActive, "desktop")}>
@@ -153,7 +163,7 @@ export function CategoryChips({
             return (
               <Link
                 key={c.id}
-                href={categoryHref(baseHref, c.slug)}
+                href={categoryHref(baseHref, c.slug, linkSearch)}
                 className={linkClass(active, "desktop-sidebar")}
               >
                 <span className={iconWrapClass(active, "desktop")}>

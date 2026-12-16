@@ -2,7 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { MenuSearchToolbar } from "@/components/customer/menu-search-toolbar";
+import { MenuEmptySearch } from "@/components/customer/menu-empty-search";
+import { useMenuFilterUrl } from "@/components/customer/use-menu-filter-url";
+import {
+  filterMenuItems,
+  type MenuCategoryRef,
+} from "@/lib/menu/search-filter";
 import { formatETB } from "@/lib/money";
 import { Button } from "@/components/ui/button";
 import { useCartStore } from "@/features/cart/store";
@@ -33,17 +39,20 @@ type MenuItem = {
   options: MenuOption[];
 };
 
-type MenuCategory = {
-  id: string;
-  nameEn: string;
-  slug: string;
-};
-
 export default function MenuPage() {
-  const search = useSearchParams();
-  const categorySlug = search.get("category");
+  const {
+    categorySlug,
+    query,
+    sort,
+    availableOnly,
+    linkSearch,
+    setQuery,
+    setSort,
+    setAvailableOnly,
+    clearFilters,
+  } = useMenuFilterUrl();
   const [items, setItems] = useState<MenuItem[]>([]);
-  const [categories, setCategories] = useState<MenuCategory[]>([]);
+  const [categories, setCategories] = useState<MenuCategoryRef[]>([]);
   const [loading, setLoading] = useState(true);
   const [picker, setPicker] = useState<MenuItem | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
@@ -56,7 +65,7 @@ export default function MenuPage() {
       .then((j) => {
         setItems(j.data?.items ?? []);
         setCategories(
-          (j.data?.categories ?? []).map((c: MenuCategory) => ({
+          (j.data?.categories ?? []).map((c: MenuCategoryRef) => ({
             id: c.id,
             nameEn: c.nameEn,
             slug: c.slug,
@@ -66,12 +75,16 @@ export default function MenuPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  const visibleItems = useMemo(() => {
-    if (!categorySlug) return items;
-    const cat = categories.find((c) => c.slug === categorySlug);
-    if (!cat) return items;
-    return items.filter((i) => i.categoryId === cat.id);
-  }, [items, categories, categorySlug]);
+  const visibleItems = useMemo(
+    () =>
+      filterMenuItems(items, categories, {
+        query,
+        categorySlug,
+        availableOnly,
+        sort,
+      }),
+    [items, categories, categorySlug, query, availableOnly, sort],
+  );
 
   function openPicker(item: MenuItem) {
     if (!item.isAvailable) return;
@@ -136,6 +149,20 @@ export default function MenuPage() {
           ) : null
         }
       />
+      <div className="px-4 pt-3">
+        {!loading ? (
+          <MenuSearchToolbar
+            query={query}
+            onQueryChange={setQuery}
+            sort={sort}
+            onSortChange={setSort}
+            availableOnly={availableOnly}
+            onAvailableOnlyChange={setAvailableOnly}
+            resultCount={visibleItems.length}
+            totalCount={items.length}
+          />
+        ) : null}
+      </div>
       <div className="px-4 pt-3 lg:hidden">
         {loading ? (
           <CategoryChipsSkeleton variant="strip" />
@@ -143,6 +170,7 @@ export default function MenuPage() {
           <CategoryChips
             categories={categories}
             activeSlug={categorySlug}
+            linkSearch={linkSearch}
             desktopLayout="sidebar"
           />
         )}
@@ -159,6 +187,7 @@ export default function MenuPage() {
             <CategoryChips
               categories={categories}
               activeSlug={categorySlug}
+              linkSearch={linkSearch}
               desktopLayout="sidebar"
             />
           )}
@@ -167,6 +196,8 @@ export default function MenuPage() {
         <div className="px-4 py-4 lg:px-0 lg:py-0">
         {loading ? (
           <MenuListSkeleton />
+        ) : visibleItems.length === 0 ? (
+          <MenuEmptySearch onClear={clearFilters} />
         ) : (
           <ul className="flex flex-col gap-1 lg:grid lg:grid-cols-2 lg:gap-3 xl:grid-cols-2">
             {visibleItems.map((item) => (
@@ -180,7 +211,14 @@ export default function MenuPage() {
                 >
                   <MenuItemThumb name={item.nameEn} imageUrl={item.imageUrl} />
                   <div className="min-w-0 flex-1">
-                    <p className="font-medium leading-snug">{item.nameEn}</p>
+                    <p className="font-medium leading-snug">
+                      {item.nameEn}
+                      {!item.isAvailable ? (
+                        <span className="ml-2 text-[10px] font-semibold uppercase text-text-subtle">
+                          Sold out
+                        </span>
+                      ) : null}
+                    </p>
                     <p className="line-clamp-2 text-xs leading-relaxed text-text-muted">
                       {item.descriptionEn ?? "House favorite"}
                     </p>

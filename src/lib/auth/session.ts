@@ -30,7 +30,14 @@ export async function getStaffSession(): Promise<StaffSession | null> {
 
   const db = getDb();
   const [row] = await db
-    .select()
+    .select({
+      id: users.id,
+      username: users.username,
+      name: users.name,
+      role: users.role,
+      isActive: users.isActive,
+      mustChangePassword: users.mustChangePassword,
+    })
     .from(users)
     .where(eq(users.username, username))
     .limit(1);

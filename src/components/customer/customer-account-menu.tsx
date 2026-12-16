@@ -22,14 +22,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
 import { isCustomerChromeHidden } from "@/lib/customer-chrome";
-
-function initials(name: string) {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length >= 2) {
-    return (parts[0]![0]! + parts[1]![0]!).toUpperCase();
-  }
-  return (parts[0]?.slice(0, 2) ?? "?").toUpperCase();
-}
+import { UserAvatar } from "@/components/profile/user-avatar";
 
 export function CustomerAccountMenu({ className }: { className?: string }) {
   const pathname = usePathname();
@@ -61,7 +54,7 @@ export function CustomerAccountMenu({ className }: { className?: string }) {
             )}
             aria-label="Account menu"
           >
-            <span className="text-accent">{initials(staffName)}</span>
+            <UserAvatar name={staffName} size="md" className="border-0" />
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="min-w-[12rem]">
@@ -71,6 +64,12 @@ export function CustomerAccountMenu({ className }: { className?: string }) {
             <Link href="/admin" className="flex items-center gap-2">
               <LayoutDashboard className="size-4" />
               Management
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link href="/admin/profile" className="flex items-center gap-2">
+              <UserCircle className="size-4" />
+              Staff profile
             </Link>
           </DropdownMenuItem>
           {customer ? (
@@ -141,7 +140,12 @@ export function CustomerAccountMenu({ className }: { className?: string }) {
           )}
           aria-label="Account menu"
         >
-          <span className="text-accent">{initials(customer.name)}</span>
+          <UserAvatar
+            name={customer.name}
+            imageUrl={customer.avatarUrl}
+            size="md"
+            className="border-0"
+          />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-[11rem]">

@@ -5,12 +5,13 @@ import {
   type AdminListParams,
 } from "@/lib/admin/list-params";
 
-export type RidersAdminTab = "riders" | "partners" | "payouts";
+export type RidersAdminTab = "riders" | "partners" | "payouts" | "proofs";
 
 const TABS: { id: RidersAdminTab; label: string }[] = [
   { id: "riders", label: "Fleet" },
   { id: "partners", label: "Partner couriers" },
   { id: "payouts", label: "Payouts" },
+  { id: "proofs", label: "Delivery proofs" },
 ];
 
 export function ridersAdminTabHref(

@@ -1,8 +1,11 @@
+import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { BrandLockup } from "@/components/brand/brand-lockup";
 import { AdminNav } from "@/components/app/admin-nav";
 import { requireStaffSession } from "@/lib/auth/session";
 import { NewOrderAlert } from "@/features/orders/new-order-alert";
+import { AdminPresenceHeartbeat } from "@/features/admin/admin-presence-heartbeat";
+import { TeamPresencePanel } from "@/features/admin/team-presence-panel";
 
 export default async function AdminLayout({
   children,
@@ -14,6 +17,7 @@ export default async function AdminLayout({
 
   return (
     <div className="flex h-dvh max-h-dvh w-full overflow-hidden bg-bg">
+      <AdminPresenceHeartbeat />
       <aside className="hidden h-full max-h-dvh w-[272px] shrink-0 flex-col overflow-hidden border-r border-border bg-[#121214] lg:flex">
         <div className="shrink-0 border-b border-border p-5">
           <BrandLockup
@@ -28,9 +32,20 @@ export default async function AdminLayout({
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           <AdminNav role={staff.role} />
         </div>
+        {staff.role === "owner" || staff.role === "cashier" ? (
+          <div className="max-h-[min(40vh,320px)] shrink-0 overflow-y-auto overscroll-contain">
+            <TeamPresencePanel variant="sidebar" />
+          </div>
+        ) : null}
         <div className="mt-auto shrink-0 border-t border-border p-4">
-          <p className="truncate text-sm font-medium">{staff.name}</p>
-          <p className="text-xs capitalize text-text-muted">{staff.role}</p>
+          <Link
+            href="/admin/profile"
+            className="block rounded-[var(--radius-md)] p-1 transition hover:bg-surface-2"
+          >
+            <p className="truncate text-sm font-medium">{staff.name}</p>
+            <p className="text-xs capitalize text-text-muted">{staff.role}</p>
+            <p className="mt-1 text-[10px] text-accent">Edit profile photo</p>
+          </Link>
         </div>
       </aside>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">

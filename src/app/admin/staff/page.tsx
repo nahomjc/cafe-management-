@@ -14,6 +14,8 @@ import {
   updateStaffTelegram,
   toggleStaffActive,
 } from "@/features/staff/actions";
+import { StaffAvatarForm } from "@/features/staff/staff-avatar-form";
+import { publicAssetUrl } from "@/lib/storage/public-asset-url";
 
 export const dynamic = "force-dynamic";
 
@@ -68,6 +70,7 @@ export default async function AdminStaffPage({ searchParams }: Props) {
           <thead className="bg-surface-2/80 text-xs uppercase text-text-subtle">
             <tr className="border-b border-border">
               <th className="px-4 py-3 text-left">Staff</th>
+              <th className="px-4 py-3 text-left">Photo</th>
               <th className="px-4 py-3 text-left">Role</th>
               <th className="px-4 py-3 text-left">Telegram</th>
               <th className="w-12 px-4 py-3" />
@@ -79,6 +82,13 @@ export default async function AdminStaffPage({ searchParams }: Props) {
                 <td className="px-4 py-3">
                   <p className="font-medium">{u.name}</p>
                   <p className="text-xs text-text-muted">@{u.username}</p>
+                </td>
+                <td className="px-4 py-3 align-top">
+                  <StaffAvatarForm
+                    userId={u.id}
+                    name={u.name}
+                    avatarUrl={publicAssetUrl(u.avatarKey)}
+                  />
                 </td>
                 <td className="px-4 py-3">
                   <Badge tone="muted">{u.role}</Badge>

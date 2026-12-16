@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 const tabs = [
   { href: "/rider", icon: Package, label: "Offers" },
   { href: "/rider/active", icon: Bike, label: "Active" },
-  { href: "/rider/earnings", icon: CircleDollarSign, label: "Earnings" },
+  { href: "/rider/earnings", icon: CircleDollarSign, label: "Wallet" },
   { href: "/rider/profile", icon: User, label: "Profile" },
 ];
 

@@ -7,6 +7,7 @@ import { PaymentProofRequiredError } from "@/server/services/payments";
 const bodySchema = z.object({
   method: z.enum(["cash", "telebirr", "cbe"]),
   collectedAmountSantim: z.number().int().optional(),
+  handoffProofPhotoKey: z.string().min(1),
   proofPhotoKey: z.string().optional(),
 });
 
@@ -30,6 +31,12 @@ export async function POST(
       return jsonError("PAYMENT_PROOF_REQUIRED", e.message, 409);
     }
     const msg = e instanceof Error ? e.message : "FAILED";
+    if (msg === "HANDOFF_PROOF_REQUIRED") {
+      return jsonError("HANDOFF_PROOF_REQUIRED", "Order photo required", 409);
+    }
+    if (msg === "PAYMENT_PROOF_REQUIRED") {
+      return jsonError("PAYMENT_PROOF_REQUIRED", "Payment screenshot required", 409);
+    }
     return jsonError(msg, msg, 400);
   }
 }

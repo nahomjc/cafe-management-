@@ -78,6 +78,12 @@ export const riders = pgTable(
       withTimezone: true,
     }),
     traccarToken: text("traccar_token").notNull(),
+    /** Rider share of delivery fee (%); null = use cafe default setting. */
+    commissionPercent: numeric("commission_percent", {
+      precision: 5,
+      scale: 2,
+    }),
+    avatarKey: text("avatar_key"),
     presence: riderPresenceEnum("presence").default("offline").notNull(),
     isActive: boolean("is_active").default(true).notNull(),
     lastSeenAt: timestamp("last_seen_at", { withTimezone: true }),
@@ -145,6 +151,13 @@ export const deliveries = pgTable(
       withTimezone: true,
     }),
     payoutId: uuid("payout_id"),
+    /** Photo of order handed to customer (required from rider app). */
+    handoffProofPhotoKey: text("handoff_proof_photo_key"),
+    /** Commission % applied at delivery (snapshot for owner wallet review). */
+    riderCommissionPercentApplied: numeric("rider_commission_percent_applied", {
+      precision: 5,
+      scale: 2,
+    }),
     tier: integer("tier").default(1).notNull(),
     ...timestamps,
   },

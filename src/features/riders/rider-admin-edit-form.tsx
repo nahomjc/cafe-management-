@@ -3,6 +3,7 @@
 import { Input } from "@/components/ui/input";
 import { FormSelect } from "@/components/ui/form-select";
 import { SubmitButton } from "@/components/ui/submit-button";
+import { ImageDropzone } from "@/components/ui/image-dropzone";
 import {
   setRiderAvailableAdmin,
   setRiderOfflineAdmin,
@@ -17,6 +18,8 @@ export function RiderAdminEditForm({
   phone,
   bikeId,
   isActive,
+  commissionPercent,
+  avatarUrl,
   bikes,
 }: {
   riderId: string;
@@ -24,6 +27,8 @@ export function RiderAdminEditForm({
   phone: string | null;
   bikeId: string | null;
   isActive: boolean;
+  commissionPercent: string | null;
+  avatarUrl: string | null;
   bikes: BikeOption[];
 }) {
   const onDelivery = presence === "on_delivery";
@@ -56,8 +61,17 @@ export function RiderAdminEditForm({
         </p>
       )}
 
-      <form action={updateRiderAdmin} className="grid gap-4 border-t border-border pt-5">
+      <form
+        action={updateRiderAdmin}
+        encType="multipart/form-data"
+        className="grid gap-4 border-t border-border pt-5"
+      >
         <input type="hidden" name="riderId" value={riderId} />
+        <ImageDropzone
+          name="avatar"
+          existingImageUrl={avatarUrl}
+          hint="Rider profile photo"
+        />
         <label className="text-sm font-medium text-text-muted">
           Availability
           {onDelivery ? (
@@ -87,6 +101,16 @@ export function RiderAdminEditForm({
             className="mt-1 h-9 text-sm"
             defaultValue={phone ?? ""}
             placeholder="+251…"
+          />
+        </label>
+        <label className="text-sm font-medium text-text-muted">
+          Wallet share (% of delivery fee)
+          <Input
+            name="commissionPercent"
+            className="mt-1 h-9 text-sm"
+            defaultValue={commissionPercent ?? ""}
+            placeholder="Use cafe default if empty"
+            inputMode="decimal"
           />
         </label>
         <label className="text-sm font-medium text-text-muted">

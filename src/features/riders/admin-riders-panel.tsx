@@ -17,10 +17,16 @@ import {
 } from "@/features/partners/actions";
 import { togglePartnerActiveForm } from "@/features/partners/actions";
 import { RiderFleetTable, type RiderFleetRow } from "@/features/riders/rider-fleet-table";
+import { CreateCafeRiderForm } from "@/features/riders/create-cafe-rider-form";
+import { ImageDropzone } from "@/components/ui/image-dropzone";
 import {
   RidersAdminTabs,
   type RidersAdminTab,
 } from "@/features/riders/riders-admin-tabs";
+import {
+  RiderDeliveryProofsPanel,
+  type RiderProofRow,
+} from "@/features/riders/rider-delivery-proofs-panel";
 
 type PartnerRow = {
   id: string;
@@ -78,6 +84,7 @@ export function AdminRidersPanel({
   payouts,
   today,
   riderStaleMinutes,
+  deliveryProofs,
 }: {
   activeTab: RidersAdminTab;
   listParams: AdminListParams;
@@ -89,6 +96,7 @@ export function AdminRidersPanel({
   payouts: PayoutRow[];
   today: string;
   riderStaleMinutes: number;
+  deliveryProofs: RiderProofRow[];
 }) {
   return (
     <>
@@ -130,6 +138,7 @@ export function AdminRidersPanel({
             ]}
           />
           <AdminListMeta total={ridersTotal} params={listParams} />
+          <CreateCafeRiderForm />
           <RiderFleetTable
             rows={riderRows}
             bikes={bikes}
@@ -229,18 +238,22 @@ export function AdminRidersPanel({
                           </form>
                           <form
                             action={createPartnerRider}
-                            className="flex w-full max-w-sm flex-col gap-2 sm:flex-row sm:items-center"
+                            encType="multipart/form-data"
+                            className="flex w-full max-w-md flex-col gap-2"
                           >
                             <input type="hidden" name="partnerCourierId" value={p.id} />
-                            <Input
-                              name="name"
-                              placeholder="Partner rider name"
-                              required
-                              className="h-9 text-sm"
-                            />
-                            <SubmitButton size="sm" variant="outline" className="shrink-0">
-                              Add rider
-                            </SubmitButton>
+                            <ImageDropzone name="avatar" hint="Photo" />
+                            <div className="flex flex-wrap items-center gap-2">
+                              <Input
+                                name="name"
+                                placeholder="Partner rider name"
+                                required
+                                className="h-9 min-w-0 flex-1 text-sm"
+                              />
+                              <SubmitButton size="sm" variant="outline" className="shrink-0">
+                                Add rider
+                              </SubmitButton>
+                            </div>
                           </form>
                         </div>
                       </td>
@@ -251,6 +264,10 @@ export function AdminRidersPanel({
             </AdminTable>
           </AdminTableCard>
         </div>
+      ) : null}
+
+      {activeTab === "proofs" ? (
+        <RiderDeliveryProofsPanel rows={deliveryProofs} />
       ) : null}
 
       {activeTab === "payouts" ? (

@@ -64,6 +64,8 @@ async function main() {
     avg_bike_speed_kmh: 15,
     max_delivery_km: 9,
     rider_stale_minutes: 5,
+    staff_stale_minutes: 3,
+    cafe_rider_commission_percent: 70,
     late_grace_minutes: 10,
     location_retention_days: 3,
     allow_negative_stock: true,

@@ -6,6 +6,7 @@ export type CustomerProfile = {
   id: string;
   name: string;
   phone: string;
+  avatarUrl?: string | null;
 };
 
 export function useCustomerSession() {

@@ -4,9 +4,13 @@ import { Button } from "@/components/ui/button";
 import { DashboardKpis } from "@/features/admin/dashboard-kpis";
 import { AdminDashboardChartsLazy } from "@/features/admin/charts/admin-dashboard-charts-lazy";
 import { getDashboardAnalytics } from "@/server/admin/queries/dashboard-analytics";
+import { TeamPresencePanel } from "@/features/admin/team-presence-panel";
+import { requireStaffSession } from "@/lib/auth/session";
 
 export async function AdminDashboard() {
+  const staff = await requireStaffSession();
   const analytics = await getDashboardAnalytics();
+  const showPresence = staff.role === "owner" || staff.role === "cashier";
 
   return (
     <AdminPage
@@ -23,6 +27,7 @@ export async function AdminDashboard() {
         </>
       }
     >
+      {showPresence ? <TeamPresencePanel variant="dashboard" /> : null}
       <DashboardKpis kpis={analytics.kpis} />
       <AdminDashboardChartsLazy
         dailySales={analytics.dailySales}
