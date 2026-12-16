@@ -1,6 +1,9 @@
+"use client";
+
 import Link from "next/link";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { FormSelectField } from "@/components/ui/form-select";
 import type { AdminListParams, SortOption } from "@/lib/admin/list-params";
 import { buildListQueryString } from "@/lib/admin/list-params";
 
@@ -51,36 +54,23 @@ export function AdminListToolbar({
           />
         </label>
         {filters.map((f) => (
-          <label key={f.key} className="text-sm">
-            <span className="text-text-muted">{f.label}</span>
-            <select
-              name={f.key}
-              defaultValue={params.filters[f.key] ?? ""}
-              className="mt-1 block rounded-[var(--radius-md)] border border-border bg-bg px-3 py-2 text-sm"
-            >
-              <option value="">All</option>
-              {f.options.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
-          </label>
+          <FormSelectField
+            key={f.key}
+            label={f.label}
+            name={f.key}
+            allowEmpty
+            defaultValue={params.filters[f.key] ?? ""}
+            options={f.options}
+            triggerClassName="min-w-[10rem]"
+          />
         ))}
-        <label className="text-sm">
-          <span className="text-text-muted">Sort</span>
-          <select
-            name="sort"
-            defaultValue={params.sort}
-            className="mt-1 block rounded-[var(--radius-md)] border border-border bg-bg px-3 py-2 text-sm"
-          >
-            {sortOptions.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </select>
-        </label>
+        <FormSelectField
+          label="Sort"
+          name="sort"
+          defaultValue={params.sort}
+          options={sortOptions.map((o) => ({ value: o.value, label: o.label }))}
+          triggerClassName="min-w-[11rem]"
+        />
         <input type="hidden" name="page" value="1" />
         <Button type="submit" size="sm">
           Apply

@@ -23,7 +23,14 @@ export default async function AdminMenuPage({ searchParams }: Props) {
     (Array.isArray(tabRaw) ? tabRaw[0] : tabRaw) === "categories"
       ? "categories"
       : "items";
-  const listExtras = { tab: "items" as const };
+  const view =
+    (typeof sp.view === "string" ? sp.view : sp.view?.[0]) === "compact"
+      ? "compact"
+      : "cards";
+  const listExtras =
+    view === "compact"
+      ? ({ tab: "items", view: "compact" } as const)
+      : ({ tab: "items", view: "cards" } as const);
   const params = parseAdminListParams(sp, {
     defaultSort: "nameEn:asc",
     filterKeys: ["categoryId", "available"],
@@ -38,6 +45,7 @@ export default async function AdminMenuPage({ searchParams }: Props) {
 
   const itemsTabQuery = new URLSearchParams();
   itemsTabQuery.set("tab", "items");
+  if (view === "compact") itemsTabQuery.set("view", "compact");
   if (params.q) itemsTabQuery.set("q", params.q);
   if (params.page > 1) itemsTabQuery.set("page", String(params.page));
   if (params.sort) itemsTabQuery.set("sort", params.sort);

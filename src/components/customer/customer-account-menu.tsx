@@ -2,9 +2,16 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ClipboardList, LogOut, UserCircle } from "lucide-react";
+import {
+  ClipboardList,
+  LayoutDashboard,
+  LogOut,
+  UserCircle,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { authClient } from "@/lib/auth-client";
+import { usernameFromStaffEmail } from "@/lib/auth/staff-email";
 import { useCustomerSession } from "@/features/customer/use-customer-session";
 import {
   DropdownMenu,
@@ -28,13 +35,81 @@ export function CustomerAccountMenu({ className }: { className?: string }) {
   const pathname = usePathname();
   const router = useRouter();
   const { customer, loading, refresh, setCustomer } = useCustomerSession();
+  const { data: staffAuth, isPending: staffAuthPending } = authClient.useSession();
+  const staffUsername = staffAuth?.user?.email
+    ? usernameFromStaffEmail(staffAuth.user.email)
+    : null;
 
   if (isCustomerChromeHidden(pathname ?? "")) {
     return null;
   }
 
-  if (loading) {
+  if (loading || staffAuthPending) {
     return <Skeleton className={cn("h-9 w-9 rounded-full", className)} />;
+  }
+
+  if (staffUsername) {
+    const staffName = staffAuth?.user?.name?.trim() || staffUsername;
+    return (
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button
+            type="button"
+            className={cn(
+              "flex size-9 items-center justify-center rounded-full border border-border/80 bg-surface-2 text-xs font-semibold text-text shadow-sm transition hover:border-accent/50 hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+              className,
+            )}
+            aria-label="Account menu"
+          >
+            <span className="text-accent">{initials(staffName)}</span>
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="min-w-[12rem]">
+          <p className="px-3 py-2 text-xs font-medium text-text-muted">{staffName}</p>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem asChild>
+            <Link href="/admin" className="flex items-center gap-2">
+              <LayoutDashboard className="size-4" />
+              Management
+            </Link>
+          </DropdownMenuItem>
+          {customer ? (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem asChild>
+                <Link href="/orders" className="flex items-center gap-2">
+                  <ClipboardList className="size-4" />
+                  Orders
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href="/profile" className="flex items-center gap-2">
+                  <UserCircle className="size-4" />
+                  Edit profile
+                </Link>
+              </DropdownMenuItem>
+            </>
+          ) : null}
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            className="flex items-center gap-2 text-danger"
+            onSelect={() => {
+              void authClient.signOut().then(() => {
+                if (customer) {
+                  void fetch("/api/customer/logout", { method: "POST" });
+                  setCustomer(null);
+                }
+                void refresh();
+                router.refresh();
+              });
+            }}
+          >
+            <LogOut className="size-4" />
+            Sign out
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    );
   }
 
   if (!customer) {

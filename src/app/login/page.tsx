@@ -1,8 +1,25 @@
 import { Suspense } from "react";
+import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { LoginForm } from "@/features/auth/login-form";
+import { getStaffSession } from "@/lib/auth/session";
 
-export default async function LoginPage() {
+function safeCallbackUrl(raw: string | undefined): string {
+  if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return "/admin";
+  return raw;
+}
+
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ callbackUrl?: string }>;
+}) {
+  const staff = await getStaffSession();
+  const { callbackUrl } = await searchParams;
+  if (staff) {
+    redirect(safeCallbackUrl(callbackUrl));
+  }
+
   const t = await getTranslations("brand");
 
   return (

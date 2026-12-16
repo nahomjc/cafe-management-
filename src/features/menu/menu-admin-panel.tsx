@@ -9,10 +9,16 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { Input } from "@/components/ui/input";
+import { FormSelectField } from "@/components/ui/form-select";
 import { ImageDropzone } from "@/components/ui/image-dropzone";
 import { Badge } from "@/components/ui/badge";
 import { Sheet } from "@/components/ui/sheet";
+import {
+  AdminViewToggle,
+  useAdminViewMode,
+} from "@/components/admin/admin-view-toggle";
 import { AdminPage, AdminTable, AdminTableCard } from "@/components/admin/admin-page";
+import { Card, CardTitle } from "@/components/ui/card";
 import { RowActions } from "@/components/admin/row-actions";
 import { ExampleBadge } from "@/components/ui/example-badge";
 import { formatETB } from "@/lib/money";
@@ -78,6 +84,7 @@ export function MenuAdminPanel({
 }) {
   const [drawer, setDrawer] = useState<DrawerMode>({ kind: "closed" });
   const [, startTransition] = useTransition();
+  const itemsView = useAdminViewMode();
 
   function closeDrawer() {
     setDrawer({ kind: "closed" });
@@ -104,10 +111,13 @@ export function MenuAdminPanel({
             Add category
           </Button>
         ) : (
-          <Button size="sm" onClick={() => setDrawer({ kind: "item" })}>
-            <Plus className="mr-2 h-4 w-4" />
-            Add menu item
-          </Button>
+          <>
+            <AdminViewToggle basePath="/admin/menu" ariaLabel="Menu items layout" />
+            <Button size="sm" onClick={() => setDrawer({ kind: "item" })}>
+              <Plus className="mr-2 h-4 w-4" />
+              Add menu item
+            </Button>
+          </>
         )
       }
     >
@@ -138,113 +148,64 @@ export function MenuAdminPanel({
       </div>
 
       {tab === "categories" ? (
-        <AdminTableCard className="rounded-t-none border-t-0">
-          <AdminTable>
-            <thead className="text-xs uppercase tracking-wide text-text-subtle">
-              <tr className="border-b border-border">
-                <th className="px-4 py-3 font-medium">Name</th>
-                <th className="px-4 py-3 font-medium">Slug</th>
-                <th className="w-12 px-4 py-3" />
-              </tr>
-            </thead>
-            <tbody>
-              {categories.length === 0 ? (
-                <tr>
-                  <td colSpan={3} className="px-4 py-6 text-text-muted">
-                    No categories yet.
-                  </td>
-                </tr>
-              ) : (
-                categories.map((cat) => (
-                  <tr key={cat.id} className="border-b border-border/60 last:border-0">
-                    <td className="px-4 py-3 font-medium">{cat.nameEn}</td>
-                    <td className="px-4 py-3 text-text-muted">{cat.slug}</td>
-                    <td className="px-4 py-3 text-right">
-                      <RowActions
-                        onEdit={() => setDrawer({ kind: "category", edit: cat })}
-                        onDelete={() =>
-                          startTransition(async () => {
-                            const fd = new FormData();
-                            fd.set("id", cat.id);
-                            await deleteMenuCategory(fd);
-                            toast.success("Category removed");
-                          })
-                        }
-                      />
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </AdminTable>
-        </AdminTableCard>
+        categories.length === 0 ? (
+          <p className="rounded-[var(--radius-lg)] border border-border bg-surface px-4 py-8 text-center text-sm text-text-muted">
+            No categories yet.
+          </p>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {categories.map((cat) => (
+              <Card
+                key={cat.id}
+                className="flex flex-col gap-2 border-border/80 bg-surface/80 p-4"
+              >
+                <CardTitle className="text-base">{cat.nameEn}</CardTitle>
+                <p className="text-xs text-text-muted">{cat.slug}</p>
+                <div className="mt-auto flex justify-end pt-2">
+                  <RowActions
+                    onEdit={() => setDrawer({ kind: "category", edit: cat })}
+                    onDelete={() =>
+                      startTransition(async () => {
+                        const fd = new FormData();
+                        fd.set("id", cat.id);
+                        await deleteMenuCategory(fd);
+                        toast.success("Category removed");
+                      })
+                    }
+                  />
+                </div>
+              </Card>
+            ))}
+          </div>
+        )
       ) : null}
 
       {tab === "items" ? (
         <>
           {listChrome}
 
-          <AdminTableCard className="rounded-t-none border-t-0">
-            <AdminTable>
-          <thead className="text-xs uppercase tracking-wide text-text-subtle">
-            <tr className="border-b border-border">
-              <th className="w-14 px-4 py-3 font-medium" />
-              <th className="px-4 py-3 font-medium">Item</th>
-              <th className="px-4 py-3 font-medium">Category</th>
-              <th className="px-4 py-3 font-medium">Price</th>
-              <th className="px-4 py-3 font-medium">Status</th>
-              <th className="w-12 px-4 py-3" />
-            </tr>
-          </thead>
-          <tbody>
-            {items.length === 0 ? (
-              <tr>
-                <td colSpan={6} className="px-4 py-6 text-text-muted">
-                  No menu items match your filters.
-                </td>
-              </tr>
-            ) : (
-              items.map((item) => (
-                <tr key={item.id} className="border-b border-border/60 last:border-0">
-                  <td className="px-4 py-3">
-                    {item.imageUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={item.imageUrl}
-                        alt=""
-                        className="h-11 w-11 rounded-[var(--radius-md)] object-cover"
-                      />
-                    ) : (
-                      <span className="flex h-11 w-11 items-center justify-center rounded-[var(--radius-md)] bg-surface-2 text-xs text-text-subtle">
-                        —
-                      </span>
-                    )}
-                  </td>
-                  <td className="px-4 py-3">
-                    <span className="flex items-center gap-2 font-medium">
-                      {item.nameEn}
-                      {item.isExample ? <ExampleBadge /> : null}
-                    </span>
-                    <Link
-                      href={`/admin/menu/${item.id}`}
-                      className="text-xs text-accent hover:underline"
-                    >
-                      Recipe & options
-                    </Link>
-                  </td>
-                  <td className="px-4 py-3 text-text-muted">
-                    {item.categoryName ?? "—"}
-                  </td>
-                  <td className="px-4 py-3 text-text-muted">
-                    {formatETB(item.priceSantim)}
-                  </td>
-                  <td className="px-4 py-3">
-                    <Badge tone={item.isAvailable ? "new" : "muted"}>
-                      {item.isAvailable ? "Available" : "86'd"}
-                    </Badge>
-                  </td>
-                  <td className="px-4 py-3 text-right">
-                    <RowActions
+          {items.length === 0 ? (
+            <p className="rounded-[var(--radius-lg)] border border-border bg-surface px-4 py-8 text-center text-sm text-text-muted">
+              No menu items match your filters.
+            </p>
+          ) : itemsView === "compact" ? (
+            <AdminTableCard className="rounded-t-none border-t-0">
+              <AdminTable>
+                <thead className="text-xs uppercase tracking-wide text-text-subtle">
+                  <tr className="border-b border-border">
+                    <th className="w-14 px-4 py-3 font-medium" />
+                    <th className="px-4 py-3 font-medium">Item</th>
+                    <th className="px-4 py-3 font-medium">Category</th>
+                    <th className="px-4 py-3 font-medium">Price</th>
+                    <th className="px-4 py-3 font-medium">Status</th>
+                    <th className="w-12 px-4 py-3" />
+                  </tr>
+                </thead>
+                <tbody>
+                  {items.map((item) => (
+                    <MenuItemTableRow
+                      key={item.id}
+                      item={item}
                       onEdit={() => setDrawer({ kind: "item", edit: item })}
                       onDelete={() =>
                         startTransition(async () => {
@@ -255,13 +216,29 @@ export function MenuAdminPanel({
                         })
                       }
                     />
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-            </AdminTable>
-          </AdminTableCard>
+                  ))}
+                </tbody>
+              </AdminTable>
+            </AdminTableCard>
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {items.map((item) => (
+                <MenuItemCard
+                  key={item.id}
+                  item={item}
+                  onEdit={() => setDrawer({ kind: "item", edit: item })}
+                  onDelete={() =>
+                    startTransition(async () => {
+                      const fd = new FormData();
+                      fd.set("id", item.id);
+                      await deleteMenuItemAction(fd);
+                      toast.success("Item removed");
+                    })
+                  }
+                />
+              ))}
+            </div>
+          )}
 
           {listFooter}
         </>
@@ -278,6 +255,122 @@ export function MenuAdminPanel({
         }}
       />
     </AdminPage>
+  );
+}
+
+function MenuItemThumb({ item }: { item: MenuItemRow }) {
+  if (item.imageUrl) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={item.imageUrl}
+        alt=""
+        className="media-cover absolute inset-0"
+        loading="lazy"
+      />
+    );
+  }
+  return (
+    <div className="flex h-full w-full items-center justify-center bg-surface-2 text-sm text-text-subtle">
+      No photo
+    </div>
+  );
+}
+
+function MenuItemCard({
+  item,
+  onEdit,
+  onDelete,
+}: {
+  item: MenuItemRow;
+  onEdit: () => void;
+  onDelete: () => void;
+}) {
+  return (
+    <Card className="flex flex-col overflow-hidden p-0 border-border/80 bg-surface/90">
+      <div className="relative aspect-square w-full overflow-hidden bg-surface-3">
+        <MenuItemThumb item={item} />
+        <div className="absolute left-2 top-2 flex flex-wrap gap-1">
+          <Badge tone={item.isAvailable ? "new" : "muted"}>
+            {item.isAvailable ? "Available" : "86'd"}
+          </Badge>
+          {item.isExample ? <ExampleBadge /> : null}
+        </div>
+      </div>
+      <div className="flex flex-1 flex-col gap-2 p-4">
+        <div className="min-w-0">
+          <CardTitle className="line-clamp-2 text-base leading-snug">
+            {item.nameEn}
+          </CardTitle>
+          <p className="mt-1 text-xs text-text-muted">
+            {item.categoryName ?? "Uncategorized"}
+          </p>
+        </div>
+        <p className="text-lg font-bold tabular-nums text-accent">
+          {formatETB(item.priceSantim)}
+        </p>
+        <Link
+          href={`/admin/menu/${item.id}`}
+          className="text-xs font-medium text-accent hover:underline"
+        >
+          Recipe & options
+        </Link>
+        <div className="mt-auto flex justify-end pt-1">
+          <RowActions onEdit={onEdit} onDelete={onDelete} />
+        </div>
+      </div>
+    </Card>
+  );
+}
+
+function MenuItemTableRow({
+  item,
+  onEdit,
+  onDelete,
+}: {
+  item: MenuItemRow;
+  onEdit: () => void;
+  onDelete: () => void;
+}) {
+  return (
+    <tr className="border-b border-border/60 last:border-0">
+      <td className="px-4 py-3">
+        {item.imageUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={item.imageUrl}
+            alt=""
+            className="h-11 w-11 rounded-[var(--radius-md)] object-cover"
+          />
+        ) : (
+          <span className="flex h-11 w-11 items-center justify-center rounded-[var(--radius-md)] bg-surface-2 text-xs text-text-subtle">
+            —
+          </span>
+        )}
+      </td>
+      <td className="px-4 py-3">
+        <span className="flex items-center gap-2 font-medium">
+          {item.nameEn}
+          {item.isExample ? <ExampleBadge /> : null}
+        </span>
+        <Link
+          href={`/admin/menu/${item.id}`}
+          className="text-xs text-accent hover:underline"
+        >
+          Recipe & options
+        </Link>
+      </td>
+      <td className="px-4 py-3 text-text-muted">{item.categoryName ?? "—"}</td>
+      <td className="px-4 py-3 text-text-muted">{formatETB(item.priceSantim)}</td>
+      <td className="px-4 py-3">
+        <Badge tone={item.isAvailable ? "new" : "muted"}>
+          {item.isAvailable ? "Available" : "86'd"}
+        </Badge>
+      </td>
+      <td className="px-4 py-3 text-right">
+        <RowActions onEdit={onEdit} onDelete={onDelete} />
+      </td>
+    </tr>
   );
 }
 
@@ -385,21 +478,13 @@ function CategoryItemDrawer({
             }
           }}
         >
-          <label className="text-sm">
-            <span className="text-text-muted">Category</span>
-            <select
-              name="categoryId"
-              defaultValue={editItem?.categoryId ?? categories[0]?.id}
-              required
-              className="mt-1 w-full rounded-[var(--radius-md)] border border-border bg-bg px-3 py-2 text-sm"
-            >
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.nameEn}
-                </option>
-              ))}
-            </select>
-          </label>
+          <FormSelectField
+            label="Category"
+            name="categoryId"
+            required
+            defaultValue={editItem?.categoryId ?? categories[0]?.id ?? ""}
+            options={categories.map((c) => ({ value: c.id, label: c.nameEn }))}
+          />
           <label className="text-sm">
             <span className="text-text-muted">Item name</span>
             <Input

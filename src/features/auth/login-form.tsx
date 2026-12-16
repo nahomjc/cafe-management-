@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { usernameFromStaffEmail } from "@/lib/auth/staff-email";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { authClient } from "@/lib/auth-client";
@@ -18,6 +19,19 @@ export function LoginForm() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    void authClient.getSession().then(({ data }) => {
+      const email = data?.user?.email;
+      if (!email || !usernameFromStaffEmail(email)) return;
+      const next = search.get("callbackUrl") ?? "/admin";
+      if (next.startsWith("/") && !next.startsWith("//")) {
+        router.replace(next);
+      } else {
+        router.replace("/admin");
+      }
+    });
+  }, [router, search]);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();

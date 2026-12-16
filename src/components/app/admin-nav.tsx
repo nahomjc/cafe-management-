@@ -49,7 +49,7 @@ export function AdminNav({ role }: { role: StaffRole }) {
   const items = navItemsForRole(role);
 
   return (
-    <nav className="flex flex-1 flex-col gap-0.5 p-3">
+    <nav className="flex flex-col gap-0.5 p-3">
       {items.map((item) => {
         const active =
           pathname === item.href ||

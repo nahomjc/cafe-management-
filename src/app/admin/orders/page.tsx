@@ -10,7 +10,8 @@ import {
 } from "@/components/admin/list-toolbar";
 import { parseAdminListParams } from "@/lib/admin/list-params";
 import { queryAdminOrders } from "@/server/admin/queries/orders";
-import { OrdersAdminList } from "@/features/orders/orders-admin-list";
+import { OrdersAdminListShell } from "@/features/orders/orders-admin-list-shell";
+import { OrdersViewToggle } from "@/features/orders/orders-view-toggle";
 import { AdminOrderCardsSkeleton } from "@/components/ui/loading-skeletons";
 
 export const dynamic = "force-dynamic";
@@ -25,20 +26,31 @@ export default async function AdminOrdersPage({ searchParams }: Props) {
     filterKeys: ["status", "type"],
   });
   const { rows, total } = await queryAdminOrders(params);
+  const view =
+    (typeof sp.view === "string" ? sp.view : sp.view?.[0]) === "compact"
+      ? "compact"
+      : "cards";
+  const queryExtras = view === "compact" ? { view: "compact" } : { view: "cards" };
 
   return (
     <AdminPage
       title="Orders"
-      description="Search by customer, phone, or order number. Filters run on the server."
+      description="Card view shows customer name and delivery pin on the map. Switch to list for a compact queue."
       actions={
-        <Button asChild variant="outline" size="sm">
-          <Link href="/admin/kitchen">Kitchen board</Link>
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Suspense fallback={null}>
+            <OrdersViewToggle />
+          </Suspense>
+          <Button asChild variant="outline" size="sm">
+            <Link href="/admin/kitchen">Kitchen board</Link>
+          </Button>
+        </div>
       }
     >
       <AdminListToolbar
         basePath="/admin/orders"
         params={params}
+        queryExtras={queryExtras}
         searchPlaceholder="Customer, phone, #order…"
         sortOptions={[
           { value: "createdAt:desc", label: "Newest first" },
@@ -72,9 +84,14 @@ export default async function AdminOrdersPage({ searchParams }: Props) {
       />
       <AdminListMeta total={total} params={params} />
       <Suspense fallback={<AdminOrderCardsSkeleton />}>
-        <OrdersAdminList rows={rows} />
+        <OrdersAdminListShell rows={rows} />
       </Suspense>
-      <AdminPagination basePath="/admin/orders" params={params} total={total} />
+      <AdminPagination
+        basePath="/admin/orders"
+        params={params}
+        total={total}
+        queryExtras={queryExtras}
+      />
     </AdminPage>
   );
 }

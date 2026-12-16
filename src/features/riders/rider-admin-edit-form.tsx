@@ -1,4 +1,7 @@
+"use client";
+
 import { Input } from "@/components/ui/input";
+import { FormSelect } from "@/components/ui/form-select";
 import { SubmitButton } from "@/components/ui/submit-button";
 import {
   setRiderAvailableAdmin,
@@ -65,14 +68,16 @@ export function RiderAdminEditForm({
               On delivery
             </p>
           ) : (
-            <select
+            <FormSelect
+              className="mt-1"
               name="presence"
               defaultValue={presence}
-              className="mt-1 block w-full rounded-[var(--radius-md)] border border-border bg-bg px-2 py-1.5 text-sm"
-            >
-              <option value="offline">Offline</option>
-              <option value="available">Available (online)</option>
-            </select>
+              options={[
+                { value: "offline", label: "Offline" },
+                { value: "available", label: "Available (online)" },
+              ]}
+              triggerClassName="h-9"
+            />
           )}
         </label>
         <label className="text-sm font-medium text-text-muted">
@@ -86,18 +91,15 @@ export function RiderAdminEditForm({
         </label>
         <label className="text-sm font-medium text-text-muted">
           Bike
-          <select
+          <FormSelect
+            className="mt-1"
             name="bikeId"
+            allowEmpty
+            emptyLabel="Unassigned"
             defaultValue={bikeId ?? ""}
-            className="mt-1 block w-full rounded-[var(--radius-md)] border border-border bg-bg px-2 py-1.5 text-sm"
-          >
-            <option value="">Unassigned</option>
-            {bikes.map((b) => (
-              <option key={b.id} value={b.id}>
-                {b.label}
-              </option>
-            ))}
-          </select>
+            options={bikes.map((b) => ({ value: b.id, label: b.label }))}
+            triggerClassName="h-9"
+          />
         </label>
         <label className="flex items-center gap-2 text-sm font-medium text-text-muted">
           <input

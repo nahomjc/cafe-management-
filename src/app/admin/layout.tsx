@@ -13,9 +13,9 @@ export default async function AdminLayout({
   const t = await getTranslations("brand");
 
   return (
-    <div className="flex min-h-dvh bg-bg">
-      <aside className="hidden w-[272px] shrink-0 flex-col border-r border-border bg-[#121214] lg:flex">
-        <div className="border-b border-border p-5">
+    <div className="flex h-dvh max-h-dvh w-full overflow-hidden bg-bg">
+      <aside className="hidden h-full max-h-dvh w-[272px] shrink-0 flex-col overflow-hidden border-r border-border bg-[#121214] lg:flex">
+        <div className="shrink-0 border-b border-border p-5">
           <BrandLockup
             href="/admin"
             wordmarkVisibility="always"
@@ -25,17 +25,19 @@ export default async function AdminLayout({
             Admin
           </p>
         </div>
-        <AdminNav role={staff.role} />
-        <div className="mt-auto border-t border-border p-4">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          <AdminNav role={staff.role} />
+        </div>
+        <div className="mt-auto shrink-0 border-t border-border p-4">
           <p className="truncate text-sm font-medium">{staff.name}</p>
           <p className="text-xs capitalize text-text-muted">{staff.role}</p>
         </div>
       </aside>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 items-center border-b border-border bg-bg-elevated/80 px-4 backdrop-blur lg:hidden">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+        <header className="flex h-14 shrink-0 items-center border-b border-border bg-bg-elevated/80 px-4 backdrop-blur lg:hidden">
           <span className="font-semibold">{t("name")}</span>
         </header>
-        <main className="flex-1 bg-gradient-to-b from-bg to-[#0c0c0d] p-4 md:p-6 lg:p-8">
+        <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-gradient-to-b from-bg to-[#0c0c0d] p-4 md:p-6 lg:p-8">
           {children}
         </main>
         {(staff.role === "owner" || staff.role === "cashier") && (

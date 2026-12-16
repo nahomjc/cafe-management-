@@ -7,10 +7,8 @@ import { requireRole } from "@/lib/auth/session";
 import { formatETB } from "@/lib/money";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { SubmitButton } from "@/components/ui/submit-button";
-import { Input } from "@/components/ui/input";
 import { getMenuItemEditor } from "@/server/services/menu-admin";
-import { saveRecipeLine } from "@/features/menu/admin-actions";
+import { RecipeLineForm } from "@/features/menu/recipe-line-form";
 import { ExampleBadge } from "@/components/ui/example-badge";
 
 export default async function MenuItemRecipePage({
@@ -48,22 +46,10 @@ export default async function MenuItemRecipePage({
             </li>
           ))}
         </ul>
-        <form action={saveRecipeLine} className="mt-4 flex flex-col gap-2">
-          <input type="hidden" name="menuItemId" value={id} />
-          <select
-            name="ingredientId"
-            required
-            className="rounded-[var(--radius-md)] border border-border bg-bg px-3 py-2 text-sm"
-          >
-            {ingList.map((i) => (
-              <option key={i.id} value={i.id}>
-                {i.name}
-              </option>
-            ))}
-          </select>
-          <Input name="quantity" placeholder="Quantity" required />
-          <SubmitButton loadingSkeletonClassName="w-28">Add / update line</SubmitButton>
-        </form>
+        <RecipeLineForm
+          menuItemId={id}
+          ingredients={ingList.map((i) => ({ id: i.id, name: i.name }))}
+        />
       </Card>
     </div>
   );

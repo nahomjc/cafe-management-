@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { Input } from "@/components/ui/input";
+import { FormSelect } from "@/components/ui/form-select";
 import { Badge } from "@/components/ui/badge";
 import { Sheet } from "@/components/ui/sheet";
 import { AdminPage, AdminTable, AdminTableCard } from "@/components/admin/admin-page";
@@ -157,15 +158,15 @@ export function InventoryAdminPanel({
           }}
         >
           <Input name="name" placeholder="Name" defaultValue={drawer.open ? drawer.edit?.name : ""} required />
-          <select
+          <FormSelect
             name="unit"
             defaultValue={drawer.open ? drawer.edit?.unit : "g"}
-            className="rounded-[var(--radius-md)] border border-border bg-bg px-3 py-2 text-sm"
-          >
-            <option value="g">g</option>
-            <option value="ml">ml</option>
-            <option value="pcs">pcs</option>
-          </select>
+            options={[
+              { value: "g", label: "g" },
+              { value: "ml", label: "ml" },
+              { value: "pcs", label: "pcs" },
+            ]}
+          />
           <Input name="currentStock" placeholder="Stock" defaultValue={drawer.open ? drawer.edit?.currentStock : "0"} />
           <Input name="lowStockThreshold" placeholder="Low threshold" defaultValue={drawer.open ? drawer.edit?.lowStockThreshold : "0"} />
           <SubmitButton>Save</SubmitButton>
@@ -187,11 +188,15 @@ export function InventoryAdminPanel({
               toast.success("Movement recorded");
             }}
           >
-            <select name="type" className="rounded-[var(--radius-md)] border border-border bg-bg px-3 py-2 text-sm">
-              <option value="purchase">Restock</option>
-              <option value="waste">Waste</option>
-              <option value="adjustment">Adjust ±</option>
-            </select>
+            <FormSelect
+              name="type"
+              defaultValue="purchase"
+              options={[
+                { value: "purchase", label: "Restock" },
+                { value: "waste", label: "Waste" },
+                { value: "adjustment", label: "Adjust ±" },
+              ]}
+            />
             <Input name="quantity" type="number" step="0.001" placeholder="Quantity" required />
             <Input name="reason" placeholder="Reason" />
             <SubmitButton>Record</SubmitButton>

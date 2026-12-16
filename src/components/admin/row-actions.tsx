@@ -32,7 +32,7 @@ export function RowActions({
           <MoreVertical className="h-4 w-4" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent>
+      <DropdownMenuContent align="end" className="min-w-[10rem]">
         {onEdit ? (
           <DropdownMenuItem onSelect={() => onEdit()}>Edit</DropdownMenuItem>
         ) : null}

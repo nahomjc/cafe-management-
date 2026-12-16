@@ -7,6 +7,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { Input } from "@/components/ui/input";
+import { FormSelect } from "@/components/ui/form-select";
+import { FormDatePicker } from "@/components/ui/form-date-picker";
 import { Sheet } from "@/components/ui/sheet";
 import { AdminPage, AdminTable, AdminTableCard } from "@/components/admin/admin-page";
 import { RowActions } from "@/components/admin/row-actions";
@@ -116,18 +118,15 @@ export function ExpensesAdminPanel({
             toast.success("Saved");
           }}
         >
-          <select
+          <FormSelect
             name="categoryId"
             required
-            defaultValue={drawer.open ? drawer.edit?.categoryId : categories[0]?.id}
-            className="rounded-[var(--radius-md)] border border-border bg-bg px-3 py-2 text-sm"
-          >
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
+            defaultValue={
+              drawer.open ? drawer.edit?.categoryId : categories[0]?.id ?? ""
+            }
+            options={categories.map((c) => ({ value: c.id, label: c.name }))}
+            placeholder="Category"
+          />
           <Input
             name="amountEtb"
             type="number"
@@ -140,9 +139,8 @@ export function ExpensesAdminPanel({
             }
             required
           />
-          <Input
+          <FormDatePicker
             name="expenseDate"
-            type="date"
             defaultValue={drawer.open ? drawer.edit?.expenseDate : today}
             required
           />

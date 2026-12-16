@@ -1,6 +1,7 @@
 import "server-only";
 import { and, asc, desc, eq, ilike, or, sql } from "drizzle-orm";
 import { getDb } from "@/db/client";
+import { deliveries, riders } from "@/db/schema/delivery";
 import { orders } from "@/db/schema/orders";
 import type { AdminListParams } from "@/lib/admin/list-params";
 import { listOffset, parseSort } from "@/lib/admin/list-params";
@@ -53,10 +54,18 @@ export async function queryAdminOrders(params: AdminListParams) {
       status: orders.status,
       type: orders.type,
       customerName: orders.customerName,
+      customerPhone: orders.customerPhone,
       totalSantim: orders.totalSantim,
       createdAt: orders.createdAt,
+      deliveryDestLat: deliveries.destLat,
+      deliveryDestLng: deliveries.destLng,
+      deliveryLandmark: deliveries.landmarkNote,
+      riderLastLat: riders.lastLat,
+      riderLastLng: riders.lastLng,
     })
     .from(orders)
+    .leftJoin(deliveries, eq(deliveries.orderId, orders.id))
+    .leftJoin(riders, eq(riders.id, deliveries.riderId))
     .where(where)
     .orderBy(orderBy)
     .limit(params.pageSize)

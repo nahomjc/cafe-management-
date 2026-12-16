@@ -100,20 +100,20 @@ export function CardSkeleton({ lines = 2 }: { lines?: number }) {
   );
 }
 
-export function AdminOrderCardsSkeleton({ count = 5 }: { count?: number }) {
+export function AdminOrderCardsSkeleton({ count = 6 }: { count?: number }) {
   return (
-    <div className="flex flex-col gap-3" aria-busy>
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-busy>
       {Array.from({ length: count }).map((_, i) => (
         <div
           key={i}
-          className="rounded-[var(--radius-lg)] border border-border bg-surface p-4"
+          className="overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface"
         >
-          <div className="flex justify-between gap-2">
-            <Skeleton className="h-5 w-28" />
-            <Skeleton className="h-5 w-16 rounded-full" />
+          <Skeleton className="h-[150px] w-full rounded-none lg:h-[160px]" />
+          <div className="p-4">
+            <Skeleton className="h-5 w-36" />
+            <Skeleton className="mt-2 h-3 w-48" />
+            <Skeleton className="mt-4 h-9 w-full max-w-[140px] rounded-[var(--radius-md)]" />
           </div>
-          <Skeleton className="mt-3 h-3 w-48" />
-          <Skeleton className="mt-4 h-9 w-full max-w-[120px] rounded-[var(--radius-md)]" />
         </div>
       ))}
     </div>
