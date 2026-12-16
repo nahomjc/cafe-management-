@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { LocateFixed } from "lucide-react";
 import { formatETB } from "@/lib/money";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -37,6 +38,7 @@ export function CheckoutFlow() {
   const [lng, setLng] = useState(38.75);
   const [fee, setFee] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
+  const [locating, setLocating] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const { customer, setCustomer, refresh } = useCustomerSession();
   const [dispatchPref, setDispatchPref] = useState<
@@ -82,7 +84,7 @@ export function CheckoutFlow() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- prefill once when customer available
   }, [customer]);
 
-  async function quoteDelivery(newLat: number, newLng: number) {
+  const quoteDelivery = useCallback(async (newLat: number, newLng: number) => {
     const res = await fetch("/api/delivery/quote", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -91,6 +93,36 @@ export function CheckoutFlow() {
     const j = await res.json();
     if (j.data?.deliverable) setFee(j.data.feeSantim);
     else setFee(null);
+  }, []);
+
+  function useCurrentLocation() {
+    if (!navigator.geolocation) {
+      toast.error("Location is not supported on this device.");
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const la = pos.coords.latitude;
+        const lo = pos.coords.longitude;
+        setLat(la);
+        setLng(lo);
+        void quoteDelivery(la, lo);
+        setLocating(false);
+        toast.success("Delivery pin set to your current location");
+      },
+      (err) => {
+        setLocating(false);
+        if (err.code === err.PERMISSION_DENIED) {
+          toast.error("Allow location access in your browser to use this.");
+        } else if (err.code === err.POSITION_UNAVAILABLE) {
+          toast.error("Could not read your location. Try again or set the pin manually.");
+        } else {
+          toast.error("Location request timed out. Try again.");
+        }
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 60_000 },
+    );
   }
 
   async function placeOrder(withCustomer?: { name: string; phone: string }) {
@@ -237,22 +269,45 @@ export function CheckoutFlow() {
               />
             ) : null}
             {type === "delivery" ? (
-              <>
-                <CheckoutPinMap
-                  lat={lat}
-                  lng={lng}
-                  onPick={(la, lo) => {
-                    setLat(la);
-                    setLng(lo);
-                    void quoteDelivery(la, lo);
-                  }}
-                />
+              <div className="text-sm">
+                <p className="font-medium text-text">Delivery location</p>
+                <p className="mt-1 text-xs text-text-muted">
+                  Tap the map, drag the pin, or use your current location.
+                </p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="mt-3 w-full"
+                  loading={locating}
+                  loadingSkeletonClassName="w-36"
+                  onClick={useCurrentLocation}
+                >
+                  <LocateFixed className="mr-2 h-4 w-4" aria-hidden />
+                  Use current location
+                </Button>
+                <div className="mt-3 overflow-hidden rounded-[var(--radius-lg)] border border-border">
+                  <CheckoutPinMap
+                    lat={lat}
+                    lng={lng}
+                    onPick={(la, lo) => {
+                      setLat(la);
+                      setLng(lo);
+                      void quoteDelivery(la, lo);
+                    }}
+                  />
+                </div>
                 <Input
+                  className="mt-3"
                   placeholder="Landmark / directions"
                   value={landmark}
                   onChange={(e) => setLandmark(e.target.value)}
                 />
-              </>
+                <p className="mt-1 text-[10px] text-text-subtle">
+                  {lat.toFixed(5)}, {lng.toFixed(5)}
+                  {fee != null ? ` · delivery ${formatETB(fee)}` : null}
+                </p>
+              </div>
             ) : null}
             <p className="text-xs font-semibold uppercase text-text-subtle">
               Payment on {type === "delivery" ? "delivery" : "pickup"}

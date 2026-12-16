@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import L from "leaflet";
 import {
+  Circle,
   MapContainer,
   Marker,
   TileLayer,
@@ -34,10 +35,14 @@ function Recenter({ lat, lng }: { lat: number; lng: number }) {
 }
 
 const pinIcon = L.divIcon({
-  className: "",
-  html: '<div style="width:18px;height:18px;border-radius:50% 50% 50% 0;background:#f59e0b;transform:rotate(-45deg);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)"></div>',
-  iconSize: [18, 18],
-  iconAnchor: [9, 18],
+  className: "checkout-pin-marker",
+  html: `<div class="checkout-pin-marker__wrap" aria-hidden="true">
+    <span class="checkout-pin-marker__ring"></span>
+    <span class="checkout-pin-marker__ring checkout-pin-marker__ring--delay"></span>
+    <span class="checkout-pin-marker__pin"></span>
+  </div>`,
+  iconSize: [56, 56],
+  iconAnchor: [28, 46],
 });
 
 export default function CheckoutPinMapInner({
@@ -61,10 +66,34 @@ export default function CheckoutPinMapInner({
         <TileLayer url={getMapTileUrl()} attribution={getMapAttribution()} />
         <PinHandler onPick={onPick} />
         <Recenter lat={lat} lng={lng} />
+        <Circle
+          center={[lat, lng]}
+          radius={55}
+          pathOptions={{
+            color: "#f59e0b",
+            fillColor: "#f59e0b",
+            fillOpacity: 0.12,
+            weight: 2,
+            opacity: 0.45,
+            className: "checkout-pin-halo",
+          }}
+        />
+        <Circle
+          center={[lat, lng]}
+          radius={22}
+          pathOptions={{
+            color: "#f59e0b",
+            fillColor: "#fbbf24",
+            fillOpacity: 0.22,
+            weight: 1,
+            opacity: 0.65,
+          }}
+        />
         <Marker
           position={[lat, lng]}
           icon={pinIcon}
           draggable
+          zIndexOffset={1000}
           eventHandlers={{
             dragend: (e) => {
               const { lat: la, lng: lo } = e.target.getLatLng();
