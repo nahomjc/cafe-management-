@@ -41,46 +41,6 @@ async function writeIcon(size: number, dest: string, logoRatio = 0.72) {
   console.log("wrote", path.relative(ROOT, dest));
 }
 
-async function writeFaviconIco(dest: string) {
-  const sizes = [16, 32, 48];
-  const pngs = await Promise.all(
-    sizes.map((size) => roundedLogo(size, 0.78).then((s) => s.png().toBuffer())),
-  );
-
-  const entries = pngs.map((buf, i) => {
-    const size = sizes[i]!;
-    const width = size;
-    const height = size;
-    const dataLen = buf.length;
-    return { width, height, dataLen, buf };
-  });
-
-  const header = Buffer.alloc(6);
-  header.writeUInt16LE(0, 0);
-  header.writeUInt16LE(1, 2);
-  header.writeUInt16LE(entries.length, 4);
-
-  const dirSize = 6 + entries.length * 16;
-  let offset = dirSize;
-
-  const dir = Buffer.alloc(entries.length * 16);
-  entries.forEach((e, i) => {
-    const o = i * 16;
-    dir.writeUInt8(e.width >= 256 ? 0 : e.width, o);
-    dir.writeUInt8(e.height >= 256 ? 0 : e.height, o);
-    dir.writeUInt8(0, o + 2);
-    dir.writeUInt8(0, o + 3);
-    dir.writeUInt16LE(1, o + 4);
-    dir.writeUInt16LE(32, o + 6);
-    dir.writeUInt32LE(e.dataLen, o + 8);
-    dir.writeUInt32LE(offset, o + 12);
-    offset += e.dataLen;
-  });
-
-  await fs.promises.writeFile(dest, Buffer.concat([header, dir, ...pngs]));
-  console.log("wrote", path.relative(ROOT, dest));
-}
-
 async function main() {
   if (!fs.existsSync(LOGO)) {
     throw new Error(`Missing logo: ${LOGO}`);
@@ -90,8 +50,8 @@ async function main() {
   await writeIcon(192, path.join(ROOT, "public/icons/icon-192.png"));
   await writeIcon(512, path.join(ROOT, "public/icons/icon-maskable-512.png"), 0.58);
   await writeIcon(180, path.join(ROOT, "src/app/apple-icon.png"));
-  await writeIcon(512, path.join(ROOT, "src/app/icon.png"));
-  await writeFaviconIco(path.join(ROOT, "src/app/favicon.ico"));
+  await writeIcon(32, path.join(ROOT, "src/app/icon.png"));
+  await writeIcon(180, path.join(ROOT, "public/apple-icon.png"));
 }
 
 main().catch((e) => {

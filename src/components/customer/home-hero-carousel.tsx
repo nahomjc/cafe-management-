@@ -63,7 +63,8 @@ export function HomeHeroCarousel({
               alt={i === index ? slide.alt : ""}
               className={cn(
                 "media-cover hero-slide-img absolute inset-0",
-                i === index && "motion-safe:animate-[hero-kenburns_18s_ease-out_forwards]",
+                i === index &&
+                  "motion-safe:animate-[hero-kenburns_18s_ease-out_forwards]",
               )}
               style={
                 {
@@ -104,25 +105,25 @@ export function HomeHeroCarousel({
           </div>
           <div className="flex w-full flex-col gap-3 lg:w-auto lg:max-w-sm lg:items-end lg:text-right">
             <p className="hidden text-sm leading-relaxed text-white/70 lg:block">
-              Order for dine-in, takeaway, or bicycle delivery — same menu on every
-              device.
+              Order for dine-in, takeaway, or bicycle delivery same menu on
+              every device.
             </p>
             <div className="flex w-full flex-col gap-2 sm:flex-row lg:justify-end">
-            <Button
-              asChild
-              className="w-full shadow-[0_8px_28px_rgba(245,158,11,0.4)] lg:min-w-[200px]"
-              size="lg"
-            >
-              <Link href="/menu">Start ordering →</Link>
-            </Button>
-            <Button
-              asChild
-              variant="outline"
-              className="w-full border-white/25 bg-black/35 text-white backdrop-blur-sm hover:border-white/40 hover:bg-black/55 lg:min-w-[160px]"
-              size="lg"
-            >
-              <Link href="/orders">Your orders</Link>
-            </Button>
+              <Button
+                asChild
+                className="w-full shadow-[0_8px_28px_rgba(245,158,11,0.4)] lg:min-w-[200px]"
+                size="lg"
+              >
+                <Link href="/menu">Start ordering →</Link>
+              </Button>
+              <Button
+                asChild
+                variant="outline"
+                className="w-full border-white/25 bg-black/35 text-white backdrop-blur-sm hover:border-white/40 hover:bg-black/55 lg:min-w-[160px]"
+                size="lg"
+              >
+                <Link href="/orders">Your orders</Link>
+              </Button>
             </div>
           </div>
         </div>
