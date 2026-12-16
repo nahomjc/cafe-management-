@@ -1,0 +1,105 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { ClipboardList, LogOut, UserCircle } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { useCustomerSession } from "@/features/customer/use-customer-session";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Skeleton } from "@/components/ui/skeleton";
+
+const HIDE_ON = ["/checkout", "/track"];
+
+function initials(name: string) {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) {
+    return (parts[0]![0]! + parts[1]![0]!).toUpperCase();
+  }
+  return (parts[0]?.slice(0, 2) ?? "?").toUpperCase();
+}
+
+export function CustomerAccountMenu({ className }: { className?: string }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { customer, loading, refresh, setCustomer } = useCustomerSession();
+
+  if (HIDE_ON.some((p) => pathname.startsWith(p))) {
+    return null;
+  }
+
+  if (loading) {
+    return <Skeleton className={cn("h-9 w-20 rounded-full", className)} />;
+  }
+
+  if (!customer) {
+    return (
+      <Button
+        asChild
+        size="sm"
+        variant="outline"
+        className={cn(
+          "rounded-full border-border/80 bg-bg/90 px-4 shadow-md backdrop-blur-sm hover:border-accent/50",
+          className,
+        )}
+      >
+        <Link href="/orders">Log in</Link>
+      </Button>
+    );
+  }
+
+  const label = customer.name;
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          type="button"
+          className={cn(
+            "flex size-10 items-center justify-center rounded-full border border-border/80 bg-surface-2 text-sm font-semibold text-text shadow-md transition hover:border-accent/50 hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+            className,
+          )}
+          aria-label="Account menu"
+        >
+          <span className="text-accent">{initials(customer.name)}</span>
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="min-w-[11rem]">
+        <p className="px-3 py-2 text-xs font-medium text-text-muted">{label}</p>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem asChild>
+          <Link href="/orders" className="flex items-center gap-2">
+            <ClipboardList className="size-4" />
+            Orders
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/profile" className="flex items-center gap-2">
+            <UserCircle className="size-4" />
+            Edit profile
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          className="flex items-center gap-2 text-danger"
+          onSelect={() => {
+            void fetch("/api/customer/logout", { method: "POST" }).then(() => {
+              setCustomer(null);
+              void refresh();
+              router.refresh();
+            });
+          }}
+        >
+          <LogOut className="size-4" />
+          Sign out
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}

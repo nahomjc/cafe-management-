@@ -1,0 +1,330 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { formatETB } from "@/lib/money";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { useCartStore } from "@/features/cart/store";
+import { createIdempotencyKey } from "@/lib/tokens";
+import { toast } from "sonner";
+import { CheckoutPinMap } from "@/components/map/checkout-pin-map";
+import { AccountGateDialog } from "@/features/customer/account-gate-dialog";
+import { useCustomerSession } from "@/features/customer/use-customer-session";
+import { CustomerHeader } from "@/components/customer/customer-header";
+import { appendOrderToken } from "@/lib/customer-order-tokens";
+import {
+  CourierOption,
+  FulfillmentOption,
+} from "@/components/customer/fulfillment-option";
+
+type OrderType = "dine_in" | "takeaway" | "delivery";
+type Step = "fulfillment" | "courier" | "details";
+
+export function CheckoutFlow() {
+  const router = useRouter();
+  const lines = useCartStore((s) => s.lines);
+  const clear = useCartStore((s) => s.clear);
+  const subtotal = useCartStore((s) => s.subtotalSantim());
+
+  const [step, setStep] = useState<Step>("fulfillment");
+  const [type, setType] = useState<OrderType>("takeaway");
+  const [name, setName] = useState("");
+  const [payment, setPayment] = useState<"cash" | "telebirr" | "cbe">("cash");
+  const [landmark, setLandmark] = useState("");
+  const [lat, setLat] = useState(9.03);
+  const [lng, setLng] = useState(38.75);
+  const [fee, setFee] = useState<number | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const { customer, setCustomer, refresh } = useCustomerSession();
+  const [dispatchPref, setDispatchPref] = useState<
+    "cafe_first" | "partner_only"
+  >("cafe_first");
+  const [capacity, setCapacity] = useState({
+    partnerCouriersEnabled: false,
+    cafeRidersAvailable: 0,
+  });
+
+  useEffect(() => {
+    fetch("/api/delivery/capacity")
+      .then((r) => r.json())
+      .then((j) => {
+        if (j.data) {
+          setCapacity({
+            partnerCouriersEnabled: Boolean(j.data.partnerCouriersEnabled),
+            cafeRidersAvailable: Number(j.data.cafeRidersAvailable ?? 0),
+          });
+        }
+      })
+      .catch(() => undefined);
+  }, []);
+
+  useEffect(() => {
+    if (!customer) return;
+    void fetch("/api/customer/profile")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        const addr = j?.data?.address;
+        if (!addr) return;
+        if (addr.landmarkNote && !landmark) setLandmark(addr.landmarkNote);
+        if (addr.lat && addr.lng) {
+          const la = Number(addr.lat);
+          const lo = Number(addr.lng);
+          if (Number.isFinite(la) && Number.isFinite(lo)) {
+            setLat(la);
+            setLng(lo);
+            void quoteDelivery(la, lo);
+          }
+        }
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- prefill once when customer available
+  }, [customer]);
+
+  async function quoteDelivery(newLat: number, newLng: number) {
+    const res = await fetch("/api/delivery/quote", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ lat: newLat, lng: newLng }),
+    });
+    const j = await res.json();
+    if (j.data?.deliverable) setFee(j.data.feeSantim);
+    else setFee(null);
+  }
+
+  async function placeOrder(withCustomer?: { name: string; phone: string }) {
+    const orderName = withCustomer?.name ?? customer?.name ?? name;
+    const orderPhone = withCustomer?.phone ?? customer?.phone ?? "";
+    if (!orderPhone || orderPhone.length < 9) {
+      toast.error("Sign in with your phone to place an order");
+      setAccountOpen(true);
+      return;
+    }
+    if (type === "delivery" && !landmark.trim()) {
+      toast.error("Add landmark directions for delivery");
+      return;
+    }
+    setLoading(true);
+    const idem = createIdempotencyKey();
+    const payload = {
+      type,
+      customerName: orderName || "Guest",
+      customerPhone: orderPhone,
+      paymentIntent: payment,
+      lines: lines.map((l) => ({
+        menuItemId: l.menuItemId,
+        quantity: l.quantity,
+        optionIds: l.optionIds,
+        notes: l.notes,
+      })),
+      delivery:
+        type === "delivery"
+          ? { lat, lng, landmarkNote: landmark }
+          : undefined,
+      dispatchPreference:
+        type === "delivery" ? dispatchPref : undefined,
+    };
+    const res = await fetch("/api/checkout", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Idempotency-Key": idem,
+      },
+      body: JSON.stringify(payload),
+    });
+    const j = await res.json();
+    setLoading(false);
+    if (!res.ok) {
+      toast.error(j.error?.message ?? "Checkout failed");
+      return;
+    }
+    const token = j.data.token as string;
+    appendOrderToken(token);
+    clear();
+    router.push(`/track/${token}`);
+  }
+
+  function continueFromFulfillment() {
+    if (type === "delivery") {
+      void quoteDelivery(lat, lng);
+      setStep("courier");
+    } else {
+      setStep("details");
+    }
+  }
+
+  function goBack() {
+    if (step === "details") {
+      setStep(type === "delivery" ? "courier" : "fulfillment");
+    } else if (step === "courier") {
+      setStep("fulfillment");
+    }
+  }
+
+  const stepTitle =
+    step === "fulfillment"
+      ? "Fulfillment"
+      : step === "courier"
+        ? "Choose delivery"
+        : "Review & pay";
+
+  const total = subtotal + (type === "delivery" && fee ? fee : 0);
+
+  return (
+    <div className="flex min-h-[calc(100dvh-5rem)] flex-col pb-28">
+      <CustomerHeader
+        title={stepTitle}
+        backHref="/cart"
+        onBack={step === "fulfillment" ? undefined : goBack}
+      />
+
+      <div className="flex flex-1 flex-col gap-4 px-4 py-4">
+        {step === "fulfillment" ? (
+          <>
+            <p className="text-sm text-text-muted">How would you like your order?</p>
+            {(["dine_in", "takeaway", "delivery"] as const).map((t) => (
+              <FulfillmentOption
+                key={t}
+                type={t}
+                selected={type === t}
+                deliveryFeeSantim={t === "delivery" ? fee : null}
+                onSelect={() => {
+                  setType(t);
+                  if (t === "delivery") void quoteDelivery(lat, lng);
+                }}
+              />
+            ))}
+          </>
+        ) : null}
+
+        {step === "courier" ? (
+          <>
+            <p className="text-sm text-text-muted">Who should deliver?</p>
+            <CourierOption
+              title="Our cafe bikes"
+              subtitle={`${capacity.cafeRidersAvailable} available · ETA ~10 min`}
+              selected={dispatchPref === "cafe_first"}
+              onSelect={() => setDispatchPref("cafe_first")}
+            />
+            {capacity.partnerCouriersEnabled ? (
+              <CourierOption
+                title="Partner bike courier"
+                subtitle="ETA ~15 min"
+                selected={dispatchPref === "partner_only"}
+                onSelect={() => setDispatchPref("partner_only")}
+              />
+            ) : null}
+          </>
+        ) : null}
+
+        {step === "details" ? (
+          <>
+            {customer ? (
+              <p className="rounded-[var(--radius-md)] bg-surface px-3 py-2 text-sm">
+                Ordering as <span className="font-semibold">{customer.name}</span>
+              </p>
+            ) : (
+              <p className="text-sm text-text-muted">
+                You&apos;ll sign in with phone + password when you place the order.
+              </p>
+            )}
+            {!customer ? (
+              <Input
+                placeholder="Display name (optional)"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
+            ) : null}
+            {type === "delivery" ? (
+              <>
+                <CheckoutPinMap
+                  lat={lat}
+                  lng={lng}
+                  onPick={(la, lo) => {
+                    setLat(la);
+                    setLng(lo);
+                    void quoteDelivery(la, lo);
+                  }}
+                />
+                <Input
+                  placeholder="Landmark / directions"
+                  value={landmark}
+                  onChange={(e) => setLandmark(e.target.value)}
+                />
+              </>
+            ) : null}
+            <p className="text-xs font-semibold uppercase text-text-subtle">
+              Payment on {type === "delivery" ? "delivery" : "pickup"}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {(["cash", "telebirr", "cbe"] as const).map((p) => (
+                <Button
+                  key={p}
+                  size="sm"
+                  variant={payment === p ? "primary" : "outline"}
+                  onClick={() => setPayment(p)}
+                >
+                  {p}
+                </Button>
+              ))}
+            </div>
+            <div className="mt-2 rounded-[var(--radius-md)] border border-border bg-surface p-3 text-sm">
+              <div className="flex justify-between">
+                <span className="text-text-muted">Subtotal</span>
+                <span>{formatETB(subtotal)}</span>
+              </div>
+              {type === "delivery" && fee != null ? (
+                <div className="mt-1 flex justify-between">
+                  <span className="text-text-muted">Delivery</span>
+                  <span>{formatETB(fee)}</span>
+                </div>
+              ) : null}
+              <div className="mt-2 flex justify-between font-semibold text-accent">
+                <span>Total</span>
+                <span>{formatETB(total)}</span>
+              </div>
+            </div>
+          </>
+        ) : null}
+      </div>
+
+      <div className="fixed bottom-20 left-0 right-0 z-20 mx-auto max-w-[480px] border-t border-border bg-bg-elevated/95 p-4 backdrop-blur">
+        {step === "fulfillment" ? (
+          <Button className="w-full" size="lg" onClick={continueFromFulfillment}>
+            Continue
+          </Button>
+        ) : null}
+        {step === "courier" ? (
+          <Button className="w-full" size="lg" onClick={() => setStep("details")}>
+            Continue
+          </Button>
+        ) : null}
+        {step === "details" ? (
+          <Button
+            className="w-full"
+            size="lg"
+            loading={loading}
+            disabled={lines.length === 0}
+            loadingSkeletonClassName="w-28"
+            onClick={() => {
+              if (customer) void placeOrder();
+              else setAccountOpen(true);
+            }}
+          >
+            Place order
+          </Button>
+        ) : null}
+      </div>
+
+      <AccountGateDialog
+        open={accountOpen}
+        onOpenChange={setAccountOpen}
+        onAuthenticated={(c) => {
+          setCustomer(c);
+          void refresh();
+          void placeOrder({ name: c.name, phone: c.phone });
+        }}
+      />
+    </div>
+  );
+}

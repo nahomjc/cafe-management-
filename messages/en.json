@@ -1,0 +1,32 @@
+{
+  "brand": {
+    "name": "Barachiel Coffee",
+    "tagline": "Good Food · Great Coffee · Better Moments"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "orders": "Orders",
+    "pos": "POS",
+    "menu": "Menu",
+    "inventory": "Inventory",
+    "expenses": "Expenses",
+    "reports": "Reports",
+    "transfers": "Unverified transfers",
+    "closings": "End of day",
+    "deliveries": "Deliveries",
+    "riders": "Riders",
+    "customers": "Customers",
+    "notifications": "Notifications",
+    "staff": "Staff",
+    "settings": "Settings"
+  },
+  "auth": {
+    "signIn": "Sign in",
+    "username": "Username",
+    "password": "Password",
+    "staffOnly": "Staff sign-in"
+  },
+  "login": {
+    "error": "Invalid username or password"
+  }
+}

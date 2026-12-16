@@ -1,0 +1,17 @@
+import type { MetadataRoute } from "next";
+
+export default function manifest(): MetadataRoute.Manifest {
+  return {
+    name: "Barachiel Rider",
+    short_name: "Rider",
+    description: "Delivery offers and active runs",
+    start_url: "/rider",
+    scope: "/rider",
+    display: "standalone",
+    background_color: "#0F0F10",
+    theme_color: "#0F0F10",
+    icons: [
+      { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+  };
+}

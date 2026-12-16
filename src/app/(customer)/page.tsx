@@ -29,17 +29,16 @@ export default async function HomePage() {
         imageUrl: i.imageUrl ?? null,
       })),
       categories,
-      4,
     );
   } catch {
     /* DB optional at build */
   }
 
   return (
-  <>
-    <IntroLoaderLazy brandName={t("name")} tagline={t("tagline")} />
-    <div className="flex min-h-[calc(100dvh-5rem)] flex-col">
-      <section className="relative mx-4 mt-4 overflow-hidden rounded-[var(--radius-xl)]">
+    <>
+      <IntroLoaderLazy brandName={t("name")} tagline={t("tagline")} />
+      <div className="flex flex-col pb-6">
+        <section className="relative mx-4 mt-4 overflow-hidden rounded-[var(--radius-xl)]">
         <div className="aspect-[4/3] w-full bg-gradient-to-br from-amber-800/40 via-[#1a1410] to-bg">
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_30%_20%,rgba(245,158,11,0.25),transparent_55%)]" />
           <div className="absolute inset-0 flex flex-col justify-end p-6">
@@ -56,27 +55,27 @@ export default async function HomePage() {
             </Button>
           </div>
         </div>
-      </section>
-
-      {categories.length > 0 ? (
-        <section className="mt-6 px-4">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-text-subtle">
-            Categories
-          </p>
-          <CategoryChips categories={categories} />
         </section>
-      ) : null}
 
-      <section className="mt-8 flex-1 px-4 pb-4">
-        <p className="text-center text-sm text-text-muted">
-          Order for dine-in, takeaway, or bicycle delivery.
-        </p>
-        <Button asChild variant="outline" className="mt-4 w-full">
-          <Link href="/orders">Track your orders</Link>
-        </Button>
-        <HomeSpotlightList items={spotlight} />
-      </section>
-    </div>
+        {categories.length > 0 ? (
+          <section className="mt-6 px-4">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-text-subtle">
+              Categories
+            </p>
+            <CategoryChips categories={categories} />
+          </section>
+        ) : null}
+
+        <section className="mt-8 px-4">
+          <p className="text-center text-sm text-text-muted">
+            Order for dine-in, takeaway, or bicycle delivery.
+          </p>
+          <Button asChild variant="outline" className="mt-4 w-full">
+            <Link href="/orders">Track your orders</Link>
+          </Button>
+          <HomeSpotlightList items={spotlight} />
+        </section>
+      </div>
   </>
   );
 }

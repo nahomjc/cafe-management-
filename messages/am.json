@@ -1,0 +1,23 @@
+{
+  "brand": {
+    "name": "ባራኪኤል ኮፊ",
+    "tagline": "Good Food · Great Coffee · Better Moments"
+  },
+  "nav": {
+    "dashboard": "ዳሽቦርድ",
+    "orders": "ትዕዛዞች",
+    "pos": "POS",
+    "menu": "ሜኑ",
+    "inventory": "መጋዘን",
+    "expenses": "ወጪዎች",
+    "reports": "ሪፖርቶች",
+    "transfers": "Transfers",
+    "closings": "End of day",
+    "deliveries": "Delivery",
+    "riders": "Riders",
+    "customers": "Customers",
+    "notifications": "Notifications",
+    "staff": "Staff",
+    "settings": "Settings"
+  }
+}

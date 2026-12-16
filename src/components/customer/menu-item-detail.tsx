@@ -1,0 +1,231 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useMemo, useState } from "react";
+import { Minus, Plus } from "lucide-react";
+import { toast } from "sonner";
+import { formatETB } from "@/lib/money";
+import { Button } from "@/components/ui/button";
+import { CustomerHeader } from "@/components/customer/customer-header";
+import { MenuItemThumb } from "@/components/customer/menu-item-thumb";
+import { useCartStore } from "@/features/cart/store";
+
+export type MenuItemDetailOption = {
+  id: string;
+  groupNameEn: string;
+  nameEn: string;
+  priceDeltaSantim: number;
+  isRequired: boolean;
+};
+
+export type MenuItemDetailProps = {
+  item: {
+    id: string;
+    nameEn: string;
+    descriptionEn: string | null;
+    priceSantim: number;
+    isAvailable: boolean;
+    imageUrl: string | null;
+    options: MenuItemDetailOption[];
+  };
+  categoryName?: string | null;
+  backHref?: string;
+};
+
+export function MenuItemDetail({
+  item,
+  categoryName,
+  backHref = "/",
+}: MenuItemDetailProps) {
+  const router = useRouter();
+  const [quantity, setQuantity] = useState(1);
+  const [selected, setSelected] = useState<string[]>([]);
+  const addLine = useCartStore((s) => s.addLine);
+  const cartCount = useCartStore((s) => s.count());
+
+  const groups = useMemo(
+    () => [...new Set(item.options.map((o) => o.groupNameEn))],
+    [item.options],
+  );
+
+  const selectedOptions = item.options.filter((o) => selected.includes(o.id));
+  const optionsExtra = selectedOptions.reduce((s, o) => s + o.priceDeltaSantim, 0);
+  const unitPrice = item.priceSantim + optionsExtra;
+  const lineTotal = unitPrice * quantity;
+
+  const missingRequired = groups.some((g) => {
+    const inGroup = item.options.filter((o) => o.groupNameEn === g);
+    const required = inGroup.some((o) => o.isRequired);
+    if (!required) return false;
+    return !inGroup.some((o) => selected.includes(o.id));
+  });
+
+  function toggleOption(id: string, group: string) {
+    setSelected((prev) => {
+      const inGroup = item.options.filter((o) => o.groupNameEn === group);
+      const withoutGroup = prev.filter((pid) => !inGroup.some((o) => o.id === pid));
+      if (prev.includes(id)) return withoutGroup;
+      return [...withoutGroup, id];
+    });
+  }
+
+  function addToCart(goToCart = false) {
+    if (!item.isAvailable) return false;
+    if (item.options.length > 0 && missingRequired) {
+      toast.error("Choose required options first");
+      return false;
+    }
+    const label = selectedOptions.map((o) => o.nameEn).join(", ");
+    addLine({
+      menuItemId: item.id,
+      name: item.nameEn,
+      unitPriceSantim: unitPrice,
+      optionIds: selectedOptions.map((o) => o.id),
+      optionLabel: label,
+      quantity,
+    });
+    toast.success(
+      quantity === 1 ? "Added to cart" : `Added ${quantity} to cart`,
+    );
+    if (goToCart) {
+      router.push("/cart");
+    } else {
+      setQuantity(1);
+    }
+    return true;
+  }
+
+  return (
+    <div className="flex min-h-[calc(100dvh-5rem)] flex-col pb-28">
+      <CustomerHeader
+        title={item.nameEn}
+        backHref={backHref}
+        right={
+          cartCount > 0 ? (
+            <Link href="/cart" className="text-xs font-medium text-accent">
+              {cartCount} in cart
+            </Link>
+          ) : null
+        }
+      />
+
+      <div className="px-4 pt-2">
+        <div className="overflow-hidden rounded-[var(--radius-xl)] border border-border bg-surface-2">
+          <MenuItemThumb
+            name={item.nameEn}
+            imageUrl={item.imageUrl}
+            className="aspect-[4/3] h-auto w-full rounded-none"
+          />
+        </div>
+
+        {categoryName ? (
+          <p className="mt-3 text-xs font-medium uppercase tracking-wider text-text-subtle">
+            {categoryName}
+          </p>
+        ) : null}
+
+        <h1 className="mt-1 font-[family-name:var(--font-heading)] text-2xl font-bold tracking-tight">
+          {item.nameEn}
+        </h1>
+        <p className="mt-2 text-sm leading-relaxed text-text-muted">
+          {item.descriptionEn?.trim() || "Prepared fresh at Barachiel Coffee."}
+        </p>
+        <p className="mt-3 text-xl font-bold text-accent">{formatETB(unitPrice)}</p>
+        {!item.isAvailable ? (
+          <p className="mt-2 text-sm text-danger">Currently unavailable</p>
+        ) : null}
+
+        {groups.length > 0 ? (
+          <div className="mt-6 flex flex-col gap-4">
+            {groups.map((g) => (
+              <div key={g}>
+                <p className="text-xs font-semibold uppercase tracking-wider text-text-subtle">
+                  {g}
+                  {item.options.some((o) => o.groupNameEn === g && o.isRequired) ? (
+                    <span className="text-danger"> · required</span>
+                  ) : null}
+                </p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {item.options
+                    .filter((o) => o.groupNameEn === g)
+                    .map((o) => (
+                      <Button
+                        key={o.id}
+                        size="sm"
+                        type="button"
+                        variant={selected.includes(o.id) ? "primary" : "outline"}
+                        onClick={() => toggleOption(o.id, g)}
+                      >
+                        {o.nameEn}
+                        {o.priceDeltaSantim
+                          ? ` +${formatETB(o.priceDeltaSantim)}`
+                          : ""}
+                      </Button>
+                    ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : null}
+
+        <div className="mt-8">
+          <p className="text-sm font-medium">Quantity</p>
+          <div className="mt-2 flex items-center gap-3">
+            <Button
+              type="button"
+              size="icon"
+              variant="secondary"
+              className="h-11 w-11 rounded-full"
+              disabled={quantity <= 1}
+              onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+              aria-label="Decrease quantity"
+            >
+              <Minus className="h-4 w-4" />
+            </Button>
+            <span className="min-w-[2.5rem] text-center text-lg font-semibold tabular-nums">
+              {quantity}
+            </span>
+            <Button
+              type="button"
+              size="icon"
+              variant="secondary"
+              className="h-11 w-11 rounded-full"
+              disabled={quantity >= 99}
+              onClick={() => setQuantity((q) => Math.min(99, q + 1))}
+              aria-label="Increase quantity"
+            >
+              <Plus className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      <div className="fixed bottom-20 left-0 right-0 z-20 mx-auto max-w-[480px] border-t border-border bg-bg-elevated/95 p-4 backdrop-blur">
+        <p className="mb-3 flex justify-between text-sm text-text-muted">
+          <span>Line total</span>
+          <span className="font-semibold text-text">{formatETB(lineTotal)}</span>
+        </p>
+        <div className="flex gap-2">
+          <Button
+            type="button"
+            className="flex-1"
+            disabled={!item.isAvailable}
+            onClick={() => addToCart(false)}
+          >
+            Add to cart
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            className="flex-1"
+            disabled={!item.isAvailable}
+            onClick={() => addToCart(true)}
+          >
+            Add & go to cart
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}

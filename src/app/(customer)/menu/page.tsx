@@ -1,0 +1,226 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { formatETB } from "@/lib/money";
+import { Button } from "@/components/ui/button";
+import { useCartStore } from "@/features/cart/store";
+import { toast } from "sonner";
+import { CustomerHeader } from "@/components/customer/customer-header";
+import { CategoryChips } from "@/components/customer/category-chips";
+import { MenuItemThumb } from "@/components/customer/menu-item-thumb";
+import {
+  CategoryChipsSkeleton,
+  MenuListSkeleton,
+} from "@/components/ui/loading-skeletons";
+
+type MenuOption = {
+  id: string;
+  groupNameEn: string;
+  nameEn: string;
+  priceDeltaSantim: number;
+};
+
+type MenuItem = {
+  id: string;
+  categoryId: string;
+  nameEn: string;
+  descriptionEn: string | null;
+  priceSantim: number;
+  isAvailable: boolean;
+  imageUrl?: string | null;
+  options: MenuOption[];
+};
+
+type MenuCategory = {
+  id: string;
+  nameEn: string;
+  slug: string;
+};
+
+export default function MenuPage() {
+  const search = useSearchParams();
+  const categorySlug = search.get("category");
+  const [items, setItems] = useState<MenuItem[]>([]);
+  const [categories, setCategories] = useState<MenuCategory[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [picker, setPicker] = useState<MenuItem | null>(null);
+  const [selected, setSelected] = useState<string[]>([]);
+  const addLine = useCartStore((s) => s.addLine);
+  const cartCount = useCartStore((s) => s.count());
+
+  useEffect(() => {
+    fetch("/api/menu")
+      .then((r) => r.json())
+      .then((j) => {
+        setItems(j.data?.items ?? []);
+        setCategories(
+          (j.data?.categories ?? []).map((c: MenuCategory) => ({
+            id: c.id,
+            nameEn: c.nameEn,
+            slug: c.slug,
+          })),
+        );
+      })
+      .finally(() => setLoading(false));
+  }, []);
+
+  const visibleItems = useMemo(() => {
+    if (!categorySlug) return items;
+    const cat = categories.find((c) => c.slug === categorySlug);
+    if (!cat) return items;
+    return items.filter((i) => i.categoryId === cat.id);
+  }, [items, categories, categorySlug]);
+
+  function openPicker(item: MenuItem) {
+    if (!item.isAvailable) return;
+    if (item.options.length === 0) {
+      addLine({
+        menuItemId: item.id,
+        name: item.nameEn,
+        unitPriceSantim: item.priceSantim,
+        optionIds: [],
+        optionLabel: "",
+        quantity: 1,
+      });
+      toast.success("Added to cart");
+      return;
+    }
+    setPicker(item);
+    setSelected([]);
+  }
+
+  function confirmPicker() {
+    if (!picker) return;
+    const opts = picker.options.filter((o) => selected.includes(o.id));
+    const extra = opts.reduce((s, o) => s + o.priceDeltaSantim, 0);
+    const label = opts.map((o) => o.nameEn).join(", ");
+    addLine({
+      menuItemId: picker.id,
+      name: picker.nameEn,
+      unitPriceSantim: picker.priceSantim + extra,
+      optionIds: opts.map((o) => o.id),
+      optionLabel: label,
+      quantity: 1,
+    });
+    toast.success("Added to cart");
+    setPicker(null);
+  }
+
+  function toggleOption(id: string, group: string) {
+    setSelected((prev) => {
+      const inGroup = picker?.options.filter((o) => o.groupNameEn === group) ?? [];
+      const withoutGroup = prev.filter(
+        (pid) => !inGroup.some((o) => o.id === pid),
+      );
+      if (prev.includes(id)) return withoutGroup;
+      return [...withoutGroup, id];
+    });
+  }
+
+  const groups = picker
+    ? [...new Set(picker.options.map((o) => o.groupNameEn))]
+    : [];
+
+  return (
+    <div className="flex min-h-[calc(100dvh-5rem)] flex-col bg-bg">
+      <CustomerHeader
+        title="Menu"
+        backHref="/"
+        right={
+          cartCount > 0 ? (
+            <span className="text-xs font-medium text-accent">{cartCount} in cart</span>
+          ) : null
+        }
+      />
+      <div className="px-4 pt-3">
+        {loading ? (
+          <CategoryChipsSkeleton />
+        ) : (
+          <CategoryChips categories={categories} activeSlug={categorySlug} />
+        )}
+      </div>
+      <div className="flex-1 px-4 py-4">
+        {loading ? (
+          <MenuListSkeleton />
+        ) : (
+          <ul className="flex flex-col gap-1">
+            {visibleItems.map((item) => (
+              <li
+                key={item.id}
+                className="flex items-center gap-3 border-b border-border/50 py-3 last:border-0"
+              >
+                <Link
+                  href={`/menu/${item.id}`}
+                  className="flex min-w-0 flex-1 items-center gap-3"
+                >
+                  <MenuItemThumb name={item.nameEn} imageUrl={item.imageUrl} />
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium leading-snug">{item.nameEn}</p>
+                    <p className="line-clamp-2 text-xs leading-relaxed text-text-muted">
+                      {item.descriptionEn ?? "House favorite"}
+                    </p>
+                    <p className="mt-1 text-sm font-semibold text-accent">
+                      {formatETB(item.priceSantim)}
+                    </p>
+                  </div>
+                </Link>
+                <Button
+                  size="icon"
+                  className="h-10 w-10 shrink-0 rounded-full shadow-[0_4px_14px_rgba(245,158,11,0.3)]"
+                  disabled={!item.isAvailable}
+                  onClick={() => openPicker(item)}
+                  aria-label={`Add ${item.nameEn}`}
+                >
+                  +
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      {picker ? (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-4 pb-24">
+          <div className="max-h-[70vh] w-full max-w-md overflow-y-auto rounded-[var(--radius-xl)] border border-border bg-surface p-5">
+            <p className="font-[family-name:var(--font-heading)] text-lg font-semibold">
+              {picker.nameEn}
+            </p>
+            <p className="text-sm text-text-muted">Choose options</p>
+            {groups.map((g) => (
+              <div key={g} className="mt-4">
+                <p className="text-xs font-medium uppercase text-text-subtle">{g}</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {picker.options
+                    .filter((o) => o.groupNameEn === g)
+                    .map((o) => (
+                      <Button
+                        key={o.id}
+                        size="sm"
+                        variant={selected.includes(o.id) ? "primary" : "outline"}
+                        onClick={() => toggleOption(o.id, g)}
+                      >
+                        {o.nameEn}
+                        {o.priceDeltaSantim
+                          ? ` +${formatETB(o.priceDeltaSantim)}`
+                          : ""}
+                      </Button>
+                    ))}
+                </div>
+              </div>
+            ))}
+            <div className="mt-5 flex gap-2">
+              <Button variant="outline" className="flex-1" onClick={() => setPicker(null)}>
+                Cancel
+              </Button>
+              <Button className="flex-1" onClick={confirmPicker}>
+                Add to cart
+              </Button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
