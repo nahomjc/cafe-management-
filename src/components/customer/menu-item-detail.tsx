@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { Minus, Plus } from "lucide-react";
+import { Heart, Minus, Plus, ShoppingBag, Star } from "lucide-react";
 import { toast } from "sonner";
 import { formatETB } from "@/lib/money";
 import { Button } from "@/components/ui/button";
@@ -154,37 +154,22 @@ export function MenuItemDetail({
   <>
     {/* Mobile: qty + single primary CTA — nothing scrolls under the dock */}
     <div className="flex flex-col gap-3 lg:hidden">
-      <div className="flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-text-subtle">
-            Total
-          </p>
-          <p className="text-xl font-bold tabular-nums text-text">
-            {formatETB(lineTotal)}
-          </p>
-          <p className="truncate text-xs text-text-muted">
-            {quantity} × {formatETB(unitPrice)}
-          </p>
-        </div>
+      <div className="flex items-center gap-3">
         {quantityStepper(true)}
+        <Button
+          type="button"
+          size="lg"
+          className="h-14 min-w-0 flex-1 rounded-full bg-[#1c1612] text-base font-semibold text-white shadow-[0_10px_28px_rgba(28,22,18,0.25)] hover:bg-[#2a2420]"
+          disabled={!item.isAvailable}
+          onClick={() => addToCart(false)}
+        >
+          <ShoppingBag className="mr-2 size-4" />
+          Add to basket
+        </Button>
       </div>
-      <Button
-        type="button"
-        size="lg"
-        className="h-12 w-full rounded-[var(--radius-lg)] text-base font-semibold shadow-[0_8px_28px_rgba(245,158,11,0.35)]"
-        disabled={!item.isAvailable}
-        onClick={() => addToCart(false)}
-      >
-        Add to cart
-      </Button>
-      <button
-        type="button"
-        className="text-center text-sm font-medium text-accent transition hover:text-accent-hover disabled:opacity-50"
-        disabled={!item.isAvailable}
-        onClick={() => addToCart(true)}
-      >
-        Add and open cart
-      </button>
+      <p className="text-center text-xs text-text-muted">
+        {formatETB(lineTotal)} · {quantity} × {formatETB(unitPrice)}
+      </p>
     </div>
 
     {/* Desktop */}
@@ -229,46 +214,54 @@ export function MenuItemDetail({
   return (
     <div className={cn("flex flex-col", CUSTOMER_PAGE_MIN_H, CUSTOMER_PAGE_ACTION_BOTTOM_PAD)}>
       <CustomerHeader
-        title={item.nameEn}
+        title=""
         backHref={backHref}
+        className="border-0 bg-transparent"
         right={
-          cartCount > 0 ? (
-            <Link href="/cart" className="text-xs font-medium text-accent lg:text-sm">
-              {cartCount} in cart
-            </Link>
-          ) : null
+          <Link
+            href="/cart"
+            className="relative flex size-9 items-center justify-center rounded-full bg-surface text-text shadow-sm"
+            aria-label={cartCount > 0 ? `${cartCount} in cart` : "Cart"}
+          >
+            <Heart className="size-4" />
+            {cartCount > 0 ? (
+              <span className="absolute -right-0.5 -top-0.5 size-2 rounded-full bg-accent" />
+            ) : null}
+          </Link>
         }
       />
 
       <CustomerPageColumns
-        className="px-4 pt-2 lg:px-0 lg:pt-4"
+        className="px-4 pt-0 lg:px-0 lg:pt-4"
         main={
           <div className="lg:grid lg:grid-cols-2 lg:gap-10">
             <div className="lg:sticky lg:top-20 lg:self-start">
-              <div className="overflow-hidden rounded-[var(--radius-xl)] border border-border bg-surface-2 lg:rounded-[var(--radius-lg)]">
+              <div className="relative overflow-hidden rounded-[2rem] bg-surface-2 shadow-[0_18px_40px_rgba(74,54,38,0.12)]">
                 <MenuItemThumb
                   name={item.nameEn}
                   imageUrl={item.imageUrl}
-                  className="aspect-[4/3] h-auto w-full rounded-none lg:aspect-square"
+                  className="aspect-[4/5] h-auto w-full rounded-none lg:aspect-square"
                 />
+                {categoryName ? (
+                  <span className="absolute left-4 top-4 inline-flex items-center gap-1 rounded-full bg-white/92 px-3 py-1 text-[11px] font-semibold text-[#1c1612] shadow-sm backdrop-blur-sm">
+                    <Star className="size-3 fill-accent text-accent" />
+                    {categoryName}
+                  </span>
+                ) : null}
               </div>
             </div>
 
-            <div className="mt-4 lg:mt-0">
-              {categoryName ? (
-                <p className="text-xs font-medium uppercase tracking-wider text-text-subtle">
-                  {categoryName}
+            <div className="mt-5 lg:mt-0">
+              <div className="flex items-start justify-between gap-3">
+                <h1 className="font-display min-w-0 text-3xl font-medium leading-tight tracking-tight lg:text-4xl">
+                  {item.nameEn}
+                </h1>
+                <p className="shrink-0 pt-1 text-xl font-bold tabular-nums text-accent lg:text-2xl">
+                  {formatETB(unitPrice)}
                 </p>
-              ) : null}
-
-              <h1 className="mt-1 font-[family-name:var(--font-heading)] text-2xl font-bold tracking-tight lg:text-3xl">
-                {item.nameEn}
-              </h1>
+              </div>
               <p className="mt-2 text-sm leading-relaxed text-text-muted lg:text-base">
                 {item.descriptionEn?.trim() || "Prepared fresh at Barachiel Coffee."}
-              </p>
-              <p className="mt-3 text-xl font-bold text-accent lg:text-2xl">
-                {formatETB(unitPrice)}
               </p>
               {!item.isAvailable ? (
                 <p className="mt-2 text-sm text-danger">Currently unavailable</p>
@@ -286,22 +279,28 @@ export function MenuItemDetail({
                           <span className="text-danger"> · required</span>
                         ) : null}
                       </p>
-                      <div className="mt-2 flex flex-wrap gap-2">
+                      <div className="mt-2 grid grid-cols-3 gap-2">
                         {item.options
                           .filter((o) => o.groupNameEn === g)
                           .map((o) => (
-                            <Button
+                            <button
                               key={o.id}
-                              size="sm"
                               type="button"
-                              variant={selected.includes(o.id) ? "primary" : "outline"}
                               onClick={() => toggleOption(o.id, g)}
+                              className={cn(
+                                "flex min-h-16 flex-col items-center justify-center rounded-2xl border px-2 py-3 text-center text-sm font-semibold transition",
+                                selected.includes(o.id)
+                                  ? "border-[#1c1612] bg-[#1c1612] text-white"
+                                  : "border-border bg-surface text-text",
+                              )}
                             >
                               {o.nameEn}
-                              {o.priceDeltaSantim
-                                ? ` +${formatETB(o.priceDeltaSantim)}`
-                                : ""}
-                            </Button>
+                              {o.priceDeltaSantim ? (
+                                <span className="mt-0.5 text-[10px] font-medium opacity-80">
+                                  +{formatETB(o.priceDeltaSantim)}
+                                </span>
+                              ) : null}
+                            </button>
                           ))}
                       </div>
                     </div>

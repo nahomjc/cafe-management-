@@ -29,9 +29,9 @@ function CardImage({ name, imageUrl }: { name: string; imageUrl?: string | null 
   }
   const hue = name.length % 3;
   const gradients = [
-    "from-amber-600/40 via-amber-950/90 to-[#0a0a0b]",
-    "from-orange-600/35 via-stone-950 to-[#0a0a0b]",
-    "from-yellow-600/30 via-neutral-950 to-[#0a0a0b]",
+    "from-amber-200 via-orange-100 to-stone-200",
+    "from-orange-200 via-amber-50 to-stone-100",
+    "from-yellow-100 via-orange-50 to-stone-200",
   ];
   return (
     <div
@@ -57,10 +57,10 @@ export function PortalMenuCard({
   return (
     <article
       className={cn(
-        "portal-menu-card group relative flex flex-col overflow-hidden rounded-[var(--radius-xl)]",
-        "border border-white/[0.07] bg-surface/90",
-        "shadow-[0_12px_40px_rgba(0,0,0,0.45)]",
-        "transition duration-300 hover:border-accent/25 hover:shadow-[0_16px_48px_rgba(245,158,11,0.12)]",
+        "portal-menu-card group relative flex flex-col overflow-hidden rounded-[1.75rem]",
+        "bg-surface",
+        "shadow-[0_12px_32px_rgba(74,54,38,0.1)]",
+        "transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_40px_rgba(74,54,38,0.14)]",
         !item.isAvailable && "opacity-55 saturate-50",
         className,
       )}
@@ -70,10 +70,9 @@ export function PortalMenuCard({
         className="relative block aspect-[4/5] w-full overflow-hidden bg-surface-3"
       >
         <CardImage name={item.nameEn} imageUrl={item.imageUrl} />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-bg via-bg/25 to-transparent" />
         {item.isAvailable ? (
-          <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-bg/70 px-2 py-0.5 text-[10px] font-semibold text-accent backdrop-blur-md">
-            <Sparkles className="h-3 w-3" aria-hidden />
+          <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-semibold text-[#1c1612] shadow-sm backdrop-blur-md">
+            <Sparkles className="h-3 w-3 text-accent" aria-hidden />
             Fresh
           </span>
         ) : (
@@ -104,7 +103,7 @@ export function PortalMenuCard({
             }}
             className={cn(
               "flex h-10 w-10 shrink-0 items-center justify-center rounded-full",
-              "bg-accent text-on-accent shadow-[0_6px_20px_rgba(245,158,11,0.45)]",
+              "bg-[#1c1612] text-white shadow-[0_6px_16px_rgba(28,22,18,0.25)]",
               "transition active:scale-90 disabled:opacity-40",
             )}
             aria-label={`Add ${item.nameEn}`}

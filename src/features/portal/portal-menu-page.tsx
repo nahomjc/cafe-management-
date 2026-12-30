@@ -200,7 +200,7 @@ export function PortalMenuPage() {
       />
 
       <header
-        className="sticky top-0 z-50 border-b border-white/[0.06] bg-bg/75 backdrop-blur-xl"
+        className="sticky top-0 z-50 border-b border-border/50 bg-bg/80 backdrop-blur-xl"
         style={{ paddingTop: "max(0px, env(safe-area-inset-top))" }}
       >
         <div className="mx-auto flex h-14 w-full max-w-lg items-center justify-between gap-3 px-4 lg:max-w-4xl">
@@ -222,12 +222,12 @@ export function PortalMenuPage() {
       </header>
 
       <section className="relative mx-auto w-full max-w-lg px-4 pt-6 lg:max-w-4xl">
-        <div className="portal-menu-hero relative overflow-hidden rounded-[var(--radius-xl)] border border-white/[0.08] px-5 py-6 shadow-[0_20px_60px_rgba(0,0,0,0.5)]">
-          <div className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-accent/20 blur-3xl" />
+        <div className="portal-menu-hero relative overflow-hidden rounded-[2rem] border border-border/60 px-5 py-6 shadow-[0_16px_40px_rgba(74,54,38,0.1)]">
+          <div className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-accent/15 blur-3xl" />
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-accent">
             Barachiel Coffee
           </p>
-          <h1 className="mt-2 font-[family-name:var(--font-heading)] text-3xl font-bold tracking-tight">
+          <h1 className="font-display mt-2 text-3xl font-medium tracking-tight">
             {heroTitle}
           </h1>
           <p className="mt-2 max-w-[28ch] text-sm leading-relaxed text-text-muted">
@@ -242,7 +242,7 @@ export function PortalMenuPage() {
                 className={cn(
                   "flex flex-1 items-center justify-center gap-2 rounded-[var(--radius-md)] px-3 py-2.5 text-xs font-semibold transition",
                   orderMode === "dine_in"
-                    ? "bg-accent text-on-accent shadow-lg"
+                    ? "bg-[#1c1612] text-white shadow-lg"
                     : "bg-surface-2 text-text-muted",
                 )}
               >
@@ -255,7 +255,7 @@ export function PortalMenuPage() {
                 className={cn(
                   "flex flex-1 items-center justify-center gap-2 rounded-[var(--radius-md)] px-3 py-2.5 text-xs font-semibold transition",
                   orderMode === "takeaway"
-                    ? "bg-accent text-on-accent shadow-lg"
+                    ? "bg-[#1c1612] text-white shadow-lg"
                     : "bg-surface-2 text-text-muted",
                 )}
               >
@@ -276,7 +276,7 @@ export function PortalMenuPage() {
         className="sticky z-40 mx-auto w-full max-w-lg px-4 py-4 lg:max-w-4xl"
         style={{ top: "calc(3.5rem + env(safe-area-inset-top, 0px))" }}
       >
-        <div className="rounded-[var(--radius-lg)] border border-border/60 bg-bg/90 p-1 shadow-lg backdrop-blur-md">
+        <div className="rounded-[1.75rem] border border-border/60 bg-surface/90 p-2 shadow-[0_8px_24px_rgba(74,54,38,0.08)] backdrop-blur-md">
           {loading ? (
             <CategoryChipsSkeleton variant="strip" />
           ) : (
@@ -284,6 +284,7 @@ export function PortalMenuPage() {
               categories={categories}
               activeSlug={categorySlug}
               baseHref="/m"
+              appearance="circles"
             />
           )}
         </div>
@@ -352,7 +353,7 @@ export function PortalMenuPage() {
         )}
         style={{ bottom: "max(1rem, env(safe-area-inset-bottom))" }}
       >
-        <div className="mx-auto flex w-full max-w-lg items-center gap-3 rounded-[var(--radius-xl)] border border-accent/30 bg-[#141416]/95 p-3 shadow-[0_16px_48px_rgba(0,0,0,0.55)] backdrop-blur-xl lg:max-w-4xl">
+        <div className="mx-auto flex w-full max-w-lg items-center gap-3 rounded-[1.75rem] border border-border/70 bg-surface/95 p-3 shadow-[0_16px_40px_rgba(74,54,38,0.16)] backdrop-blur-xl lg:max-w-4xl">
           <div className="min-w-0 flex-1 pl-1">
             <p className="text-[10px] font-semibold uppercase tracking-wider text-text-subtle">
               Your order
@@ -362,7 +363,11 @@ export function PortalMenuPage() {
               <span className="text-accent">{formatETB(subtotal)}</span>
             </p>
           </div>
-          <Button asChild size="lg" className="shrink-0 gap-2 rounded-full px-5">
+          <Button
+            asChild
+            size="lg"
+            className="shrink-0 gap-2 rounded-full bg-[#1c1612] px-5 text-white hover:bg-[#2a2420]"
+          >
             <Link href="/checkout">
               Checkout
               <ArrowRight className="h-4 w-4" />
@@ -372,8 +377,8 @@ export function PortalMenuPage() {
       </div>
 
       {picker ? (
-        <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/75 p-4 pb-8 backdrop-blur-sm">
-          <div className="max-h-[75vh] w-full max-w-lg overflow-y-auto rounded-[var(--radius-xl)] border border-border bg-surface p-5 shadow-2xl">
+        <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/40 p-4 pb-8 backdrop-blur-sm">
+          <div className="max-h-[75vh] w-full max-w-lg overflow-y-auto rounded-[2rem] border border-border bg-surface p-5 shadow-[0_24px_60px_rgba(74,54,38,0.2)]">
             <p className="font-[family-name:var(--font-heading)] text-lg font-semibold">
               {picker.nameEn}
             </p>

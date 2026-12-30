@@ -68,7 +68,7 @@ export function MenuSearchToolbar({
   return (
     <div
       className={cn(
-        "rounded-[var(--radius-lg)] border border-border/70 bg-surface/60 p-3 backdrop-blur-sm lg:p-4",
+        "rounded-[1.75rem] border border-border/80 bg-surface p-2 shadow-[0_8px_28px_rgba(74,54,38,0.06)] lg:p-3",
         className,
       )}
     >
@@ -85,7 +85,7 @@ export function MenuSearchToolbar({
           enterKeyHint="search"
           autoComplete="off"
           className={cn(
-            "h-11 w-full rounded-[var(--radius-md)] border border-border-strong bg-bg/80 py-2 pl-10 pr-10 text-sm text-text",
+            "h-12 w-full rounded-full border-0 bg-transparent py-2 pl-10 pr-10 text-sm text-text",
             "placeholder:text-text-subtle focus:border-accent/50 focus:outline-none focus:ring-2 focus:ring-accent-ring",
           )}
         />

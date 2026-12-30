@@ -40,8 +40,8 @@ export function CustomerTabBar() {
   }
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-border/80 bg-[#0c0c0d]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg lg:hidden">
-      <div className="mx-auto flex w-full min-w-0 max-w-[480px] justify-between px-0.5 py-1.5 min-[380px]:justify-around min-[380px]:px-1">
+    <nav className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
+      <div className="pointer-events-auto mx-auto flex w-full min-w-0 max-w-[480px] items-center justify-around rounded-[1.75rem] border border-border/70 bg-surface/95 px-1.5 py-1.5 shadow-[0_12px_40px_rgba(74,54,38,0.16)] backdrop-blur-xl">
         {tabs.map((tab) => {
           const active =
             tab.href === "/"
@@ -53,19 +53,17 @@ export function CustomerTabBar() {
               key={tab.href}
               href={tab.href}
               className={cn(
-                "flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-[var(--radius-md)] px-0.5 py-1.5 text-[9px] font-medium transition-colors min-[380px]:min-w-[52px] min-[380px]:px-1 min-[380px]:text-[10px]",
-                active
-                  ? "text-accent"
-                  : "text-text-subtle hover:text-text-muted",
+                "flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-2xl px-1 py-1.5 text-[9px] font-medium transition-colors min-[380px]:text-[10px]",
+                active ? "text-text" : "text-text-subtle hover:text-text-muted",
               )}
             >
               <span
                 className={cn(
-                  "relative flex h-8 w-10 items-center justify-center rounded-full",
-                  active && "bg-accent-soft",
+                  "relative flex h-9 w-9 items-center justify-center rounded-full",
+                  active && "bg-[#1c1612] text-white",
                 )}
               >
-                <Icon className="size-[22px]" strokeWidth={active ? 2.25 : 1.75} />
+                <Icon className="size-5" strokeWidth={active ? 2.25 : 1.75} />
                 {tab.href === "/cart" && count > 0 ? (
                   <span className="absolute -right-0.5 -top-0.5 flex size-4 items-center justify-center rounded-full bg-accent text-[9px] font-bold text-on-accent">
                     {count > 9 ? "9+" : count}

@@ -1,5 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Plus_Jakarta_Sans, Noto_Sans_Ethiopic } from "next/font/google";
+import {
+  Fraunces,
+  Inter,
+  Plus_Jakarta_Sans,
+  Noto_Sans_Ethiopic,
+} from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
 import NextTopLoader from "nextjs-toploader";
@@ -23,6 +28,14 @@ const ethiopic = Noto_Sans_Ethiopic({
   subsets: ["ethiopic"],
   weight: ["400", "500", "600"],
   variable: "--font-ethiopic",
+  display: "swap",
+});
+
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-fraunces",
   display: "swap",
 });
 
@@ -61,7 +74,7 @@ export default async function RootLayout({
   return (
     <html
       lang={locale}
-      className={`${inter.variable} ${jakarta.variable} ${ethiopic.variable} h-full`}
+      className={`${inter.variable} ${jakarta.variable} ${ethiopic.variable} ${fraunces.variable} h-full`}
     >
       <body className="flex min-h-full min-w-0 flex-col antialiased overflow-x-clip">
         <NextTopLoader

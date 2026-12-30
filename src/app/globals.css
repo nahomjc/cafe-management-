@@ -49,6 +49,7 @@
   --color-info: var(--info);
   --font-sans: var(--font-inter), "Noto Sans Ethiopic", ui-sans-serif, system-ui;
   --font-heading: var(--font-jakarta), "Noto Sans Ethiopic", ui-sans-serif;
+  --font-display: var(--font-fraunces), "Fraunces", Georgia, serif;
   --radius-sm: var(--radius-sm);
   --radius-md: var(--radius-md);
   --radius-lg: var(--radius-lg);
@@ -261,21 +262,58 @@ img.media-cover {
     0 4px 12px rgba(0, 0, 0, 0.45);
 }
 
+/* Customer / table portal — cream editorial café (admin & rider stay dark). */
+.customer-theme {
+  --bg: #f3eee6;
+  --bg-elevated: #faf6f0;
+  --surface: #fffdf9;
+  --surface-2: #f4ece3;
+  --surface-3: #e9dfd3;
+  --border: rgba(74, 54, 38, 0.12);
+  --border-strong: rgba(74, 54, 38, 0.2);
+  --text: #1c1612;
+  --text-muted: #6b5e52;
+  --text-subtle: #9a8b7c;
+  --accent: #c45c26;
+  --accent-hover: #d46a32;
+  --accent-press: #a84c1e;
+  --accent-soft: rgba(196, 92, 38, 0.12);
+  --accent-ring: rgba(196, 92, 38, 0.4);
+  --on-accent: #fffdf9;
+  --success: #3d8b5a;
+  --success-soft: rgba(61, 139, 90, 0.14);
+  --danger: #c4423a;
+  --danger-soft: rgba(196, 66, 58, 0.12);
+  --info: #3d6b8b;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-xl: 32px;
+  color-scheme: light;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.font-display {
+  font-family: var(--font-fraunces), Georgia, serif;
+}
+
 /* In-café QR table menu (/m) */
 .portal-menu-aurora {
   background:
-    radial-gradient(ellipse 80% 60% at 50% -10%, rgba(245, 158, 11, 0.22), transparent),
-    radial-gradient(ellipse 50% 40% at 100% 20%, rgba(234, 179, 8, 0.12), transparent),
+    radial-gradient(ellipse 80% 50% at 50% -8%, rgba(196, 92, 38, 0.16), transparent),
+    radial-gradient(ellipse 40% 30% at 100% 10%, rgba(196, 92, 38, 0.08), transparent),
     linear-gradient(180deg, var(--bg-elevated) 0%, var(--bg) 100%);
 }
 
 .portal-menu-hero {
-  background: linear-gradient(
-    145deg,
-    rgba(26, 26, 28, 0.95) 0%,
-    rgba(20, 20, 22, 0.88) 55%,
-    rgba(245, 158, 11, 0.08) 100%
-  );
+  background:
+    linear-gradient(
+      160deg,
+      rgba(255, 253, 249, 0.92) 0%,
+      rgba(244, 236, 227, 0.88) 55%,
+      rgba(196, 92, 38, 0.1) 100%
+    );
 }
 
 @keyframes portal-card-in {

@@ -6,6 +6,7 @@ import { CategoryChips } from "@/components/customer/category-chips";
 import { HomeSpotlightList } from "@/components/customer/home-spotlight-list";
 import { MenuSearchToolbar } from "@/components/customer/menu-search-toolbar";
 import { useMenuFilterUrl } from "@/components/customer/use-menu-filter-url";
+import { HomeGreeting } from "@/components/customer/home-greeting";
 import { Button } from "@/components/ui/button";
 import {
   filterMenuItems,
@@ -56,7 +57,14 @@ export function HomeMenuBrowse({
 
   return (
     <>
-      <section className="mt-6 px-4 lg:px-0">
+      <section className="mt-7 px-4 lg:px-0">
+        <HomeGreeting />
+        <h2 className="font-display mt-5 text-[1.85rem] font-medium leading-tight tracking-tight text-text sm:text-4xl">
+          What are we <em className="italic">pouring today?</em>
+        </h2>
+      </section>
+
+      <section className="mt-5 px-4 lg:px-0">
         <MenuSearchToolbar
           query={query}
           onQueryChange={setQuery}
@@ -70,15 +78,13 @@ export function HomeMenuBrowse({
       </section>
 
       {categories.length > 0 ? (
-        <section className="mt-4 px-4 lg:px-0">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-text-subtle">
-            Categories
-          </p>
+        <section className="mt-5 px-4 lg:px-0">
           <CategoryChips
             categories={categories}
             activeSlug={categorySlug}
             baseHref="/"
             linkSearch={linkSearch}
+            appearance="circles"
             desktopLayout="grid"
           />
         </section>

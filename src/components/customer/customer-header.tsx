@@ -26,7 +26,7 @@ export function CustomerHeader({
   const stickyTop = customerHeaderStickyTop(pathname);
 
   const backClass =
-    "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-text-muted hover:bg-surface-2 hover:text-text";
+    "flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface/80 text-text shadow-sm hover:bg-surface-2 hover:text-text";
 
   return (
     <header
@@ -47,9 +47,13 @@ export function CustomerHeader({
           <ChevronLeft className="h-5 w-5" />
         </Link>
       )}
-      <h1 className="min-w-0 flex-1 font-[family-name:var(--font-heading)] text-lg font-semibold tracking-tight">
-        {title}
-      </h1>
+      {title ? (
+        <h1 className="min-w-0 flex-1 font-[family-name:var(--font-heading)] text-lg font-semibold tracking-tight">
+          {title}
+        </h1>
+      ) : (
+        <span className="min-w-0 flex-1" />
+      )}
       {right ? <div className="shrink-0">{right}</div> : <span className="w-9" />}
     </header>
   );

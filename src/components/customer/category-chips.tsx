@@ -46,12 +46,14 @@ export function CategoryChips({
   linkSearch,
   /** Menu page: vertical list on desktop. Home: card grid on desktop. */
   desktopLayout = "grid",
+  appearance = "pills",
 }: {
   categories: CategoryChip[];
   activeSlug?: string | null;
   baseHref?: string;
   linkSearch?: URLSearchParams;
   desktopLayout?: "grid" | "sidebar";
+  appearance?: "pills" | "circles";
 }) {
   const allActive = !activeSlug;
 
@@ -79,6 +81,50 @@ export function CategoryChips({
       layout === "desktop" &&
         (active ? "bg-accent text-on-accent" : "bg-surface-3 text-accent"),
     );
+
+  if (appearance === "circles") {
+    const circleClass = (active: boolean) =>
+      cn(
+        "flex shrink-0 flex-col items-center gap-2",
+        active ? "text-text" : "text-text-muted",
+      );
+    const wellClass = (active: boolean) =>
+      cn(
+        "flex size-16 items-center justify-center rounded-full border transition",
+        active
+          ? "border-[#1c1612] bg-[#1c1612] text-white shadow-[0_8px_20px_rgba(28,22,18,0.22)]"
+          : "border-border bg-surface text-accent shadow-[0_6px_16px_rgba(74,54,38,0.06)]",
+      );
+
+    return (
+      <div className="flex gap-4 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <Link href={categoryHref(baseHref, undefined, linkSearch)} className={circleClass(allActive)}>
+          <span className={wellClass(allActive)}>
+            <Coffee className="size-6" />
+          </span>
+          <span className="text-[11px] font-semibold">All</span>
+        </Link>
+        {categories.map((c) => {
+          const Icon = ICON_BY_SLUG[c.slug.toLowerCase()] ?? Utensils;
+          const active = activeSlug === c.slug;
+          return (
+            <Link
+              key={c.id}
+              href={categoryHref(baseHref, c.slug, linkSearch)}
+              className={circleClass(active)}
+            >
+              <span className={wellClass(active)}>
+                <Icon className="size-6" />
+              </span>
+              <span className="max-w-[4.5rem] truncate text-[11px] font-semibold">
+                {c.nameEn}
+              </span>
+            </Link>
+          );
+        })}
+      </div>
+    );
+  }
 
   return (
     <>

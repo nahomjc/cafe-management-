@@ -203,7 +203,7 @@ export default function MenuPage() {
             {visibleItems.map((item) => (
               <li
                 key={item.id}
-                className="flex items-center gap-3 border-b border-border/50 py-3 last:border-0 lg:rounded-[var(--radius-lg)] lg:border lg:border-border/70 lg:bg-surface/50 lg:px-3 lg:py-3"
+                className="flex items-center gap-3 rounded-[1.25rem] border border-transparent bg-surface/80 px-2 py-2.5 shadow-[0_6px_18px_rgba(74,54,38,0.05)] lg:rounded-[1.5rem] lg:border-border/70 lg:px-3 lg:py-3"
               >
                 <Link
                   href={`/menu/${item.id}`}
@@ -229,7 +229,7 @@ export default function MenuPage() {
                 </Link>
                 <Button
                   size="icon"
-                  className="h-10 w-10 shrink-0 rounded-full shadow-[0_4px_14px_rgba(245,158,11,0.3)]"
+                  className="h-10 w-10 shrink-0 rounded-full bg-[#1c1612] text-white shadow-[0_4px_14px_rgba(28,22,18,0.2)] hover:bg-[#2a2420]"
                   disabled={!item.isAvailable}
                   onClick={() => openPicker(item)}
                   aria-label={`Add ${item.nameEn}`}
@@ -244,8 +244,8 @@ export default function MenuPage() {
       </div>
 
       {picker ? (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-4 pb-24">
-          <div className="max-h-[70vh] w-full max-w-md overflow-y-auto rounded-[var(--radius-xl)] border border-border bg-surface p-5">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-4 pb-24">
+          <div className="max-h-[70vh] w-full max-w-md overflow-y-auto rounded-[2rem] border border-border bg-surface p-5 shadow-[0_20px_48px_rgba(74,54,38,0.18)]">
             <p className="font-[family-name:var(--font-heading)] text-lg font-semibold">
               {picker.nameEn}
             </p>

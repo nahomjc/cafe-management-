@@ -17,9 +17,9 @@ export function CustomerAppChrome() {
       <header
         className={cn(
           "pointer-events-none fixed inset-x-0 top-0 z-50 lg:hidden",
-          "border-b border-white/[0.06]",
+          "border-b border-border/50",
           "bg-bg/80 backdrop-blur-xl backdrop-saturate-150",
-          "supports-[backdrop-filter]:bg-bg/65",
+          "supports-[backdrop-filter]:bg-bg/70",
         )}
       >
         <div
@@ -30,7 +30,7 @@ export function CustomerAppChrome() {
           <CustomerAccountMenu className="shrink-0" />
         </div>
         <div
-          className="h-px bg-gradient-to-r from-transparent via-accent/35 to-transparent opacity-80"
+          className="h-px bg-gradient-to-r from-transparent via-accent/25 to-transparent opacity-80"
           aria-hidden
         />
       </header>

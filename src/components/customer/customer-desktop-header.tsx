@@ -66,7 +66,7 @@ export function CustomerDesktopHeader() {
                   className={cn(
                     "relative flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors",
                     active
-                      ? "bg-accent-soft text-accent"
+                      ? "bg-[#1c1612] text-white"
                       : "text-text-muted hover:bg-surface-2 hover:text-text",
                   )}
                 >

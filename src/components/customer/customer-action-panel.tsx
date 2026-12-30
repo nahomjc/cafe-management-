@@ -27,7 +27,7 @@ export function CustomerActionPanel({
           mobileDockClassName,
         )}
       >
-        <div className="rounded-t-[var(--radius-xl)] border border-b-0 border-border/80 bg-bg/95 shadow-[0_-16px_48px_rgba(0,0,0,0.5)] backdrop-blur-xl">
+        <div className="rounded-t-[1.75rem] border border-b-0 border-border/80 bg-surface/95 shadow-[0_-12px_40px_rgba(74,54,38,0.12)] backdrop-blur-xl">
           {inner}
         </div>
       </MobileFixedDock>

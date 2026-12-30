@@ -1,7 +1,5 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
-import { Button } from "@/components/ui/button";
 import { getCachedPublicMenu } from "@/server/services/menu-cache";
 import { HomeMenuBrowse } from "@/components/customer/home-menu-browse";
 import { HomeHeroCarousel } from "@/components/customer/home-hero-carousel";
@@ -43,14 +41,13 @@ export default async function HomePage() {
     <>
       <IntroLoaderLazy brandName={t("name")} tagline={t("tagline")} />
       <div className="flex min-w-0 flex-col pb-6 lg:pb-10">
-        <HomeHeroCarousel brandName={t("name")} tagline={t("tagline")} />
-
-        <p className="mt-6 px-4 text-center text-sm text-text-muted lg:hidden">
-          Order for dine-in, takeaway, or bicycle delivery.
-        </p>
-        <Button asChild variant="outline" className="mx-4 mt-4 w-[calc(100%-2rem)] lg:hidden">
-          <Link href="/orders">Track your orders</Link>
-        </Button>
+        <HomeHeroCarousel
+          brandName={t("name")}
+          tagline={t("tagline")}
+          featured={
+            menuItems.find((i) => i.isAvailable) ?? menuItems[0] ?? null
+          }
+        />
 
         {menuItems.length > 0 ? (
           <Suspense fallback={null}>

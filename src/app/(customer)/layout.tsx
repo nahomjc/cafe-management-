@@ -11,7 +11,7 @@ export default function CustomerLayout({
   children: React.ReactNode;
 }) {
   return (
-    <MobileAppShell>
+    <MobileAppShell className="customer-theme">
       <TelegramMiniAppBootstrap />
       <CustomerAppChrome />
       <CustomerDesktopHeader />
